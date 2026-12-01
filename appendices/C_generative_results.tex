@@ -1,0 +1,97 @@
+\chapter{Generative-Model Variants and Supporting Analyses}
+\label{app:generative-results}
+
+This appendix reports the Qwen3-8B demonstration-selection and label-bias
+comparisons used for RQ2. It also reports the exploratory results for Gemma,
+EuroLLM, and Apertus. The Qwen3-8B settings provide regular RQ2 evidence. The
+other three models remain exploratory because of their configuration-selection
+histories.
+
+\section{Qwen3-8B Demonstration-Selection Variants}
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xrrr@{}}
+    \toprule
+    \textbf{Demonstration setting} & \textbf{Raw macro-F1} & \textbf{Adjusted macro-F1} & \textbf{Change} \\
+    \midrule
+    Fixed balanced six-shot & 0.5928 & 0.6741 & +0.0813 \\
+    Custom chrF++ top-six & 0.7115 & 0.7278 & +0.0163 \\
+    Class-balanced chrF++ & 0.6973 & 0.6455 & -0.0518 \\
+    chrF++ top six (SacreBLEU) & 0.7417 & 0.7513 & +0.0096 \\
+    \bottomrule
+  \end{tabularx}
+  \normalsize
+  \caption{Qwen3-8B macro-F1 before and after additive label-bias adjustment on EduSenti}
+  \label{tab:appendix-qwen-ablations}
+\end{table}
+
+The fixed balanced setting is the baseline for the three retrieval settings.
+Demonstrations are retrieved from the EduSenti training partition, the
+label-bias constants are selected on the validation partition, and the test
+partition is used only for final evaluation. Their paired retrieval-versus-fixed
+results are reported in Chapter~\ref{ch:results}. The raw comparisons isolate
+demonstration selection, while the adjusted comparisons evaluate the complete
+prediction settings.
+
+\section{AlbAna In-Domain Label-Bias Comparison}
+
+The separately executed AlbAna experiment uses one chrF++ top-six retrieval
+protocol implemented with SacreBLEU
+for both result variants. The raw and adjusted predictions
+come from the same candidate scores, so only the validation-selected additive
+constants differ.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xrrrr@{}}
+    \toprule
+    \textbf{Setting} & \shortstack{\textbf{Raw}\\\textbf{macro-F1}} & \shortstack{\textbf{Adjusted}\\\textbf{macro-F1}} & \textbf{Change} & \textbf{95\% paired interval} \\
+    \midrule
+    AlbAna chrF++ top six (SacreBLEU) & 0.6581 & 0.6985 & +0.0404 & [0.0208, 0.0593] \\
+    \bottomrule
+  \end{tabularx}
+  \normalsize
+  \caption{Secondary AlbAna evidence for an additive label-bias adjustment tuned on the validation set}
+  \label{tab:appendix-albana-qwen-adjustment}
+\end{table}
+
+The AlbAna paired interval is above zero. From the five in-domain Qwen3-8B
+comparisons, four observed macro-F1 scores increase and one decreases. Only the
+intervals for the fixed EduSenti and AlbAna settings are above zero. The effect
+of the adjustment depends on the setting.
+
+\section{Other Instruction-Tuned Models}
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}Xr@{}}
+    \toprule
+    \textbf{Model} & \textbf{Retained exploratory setting} & \textbf{Macro-F1} \\
+    \midrule
+    Gemma-3-4B-IT
+      & Label-first prompt with chrF++ nine-shot retrieval (SacreBLEU); validation-best within a post-hoc grid
+      & 0.6420 \\
+    \addlinespace
+    EuroLLM-9B-Instruct
+      & chrF++ top-three retrieval (SacreBLEU); validation-best shot count after test-adaptive retrieval development
+      & 0.4817 \\
+    \addlinespace
+    Apertus-8B-Instruct
+      & Custom class-balanced chrF++ six-shot retrieval; validation-best of two late exploratory variants
+      & 0.5336 \\
+    \bottomrule
+  \end{tabularx}
+  \normalsize
+  \caption{Secondary generative-model variants retained for contextual comparison}
+  \label{tab:appendix-secondary-generative}
+\end{table}
+
+Historical test-best values are not substituted for the rows above. In
+particular, the previously noted Gemma value of 0.6571 and EuroLLM value of
+0.5135 arose from test-informed selection and are not reportable as
+independently selected main results. These secondary systems are therefore not
+used to answer RQ1.

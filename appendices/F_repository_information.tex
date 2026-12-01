@@ -1,0 +1,38 @@
+\chapter{Reproducibility Procedures}
+\label{app:repository-information}
+
+\section{Evaluation Regeneration}
+
+The evaluation workflow reads the retained prediction files, aligns them with
+their frozen test partitions, and writes aggregate evidence only. The principal
+scripts are:
+
+\begin{itemize}
+  \item \texttt{analysis/audit\_experiments.py};
+  \item \texttt{analysis/bootstrap\_analysis.py};
+  \item \texttt{analysis/duplicate\_sensitivity.py};
+  \item \texttt{analysis/generate\_confusion\_matrices.py}; and
+  \item \texttt{analysis/label\_bias\_boundary\_search.py}.
+\end{itemize}
+
+The machine-readable audit records SHA-256 hashes for the source prediction
+files and target partitions. This permits later detection of silent file
+changes without copying raw text into the repository.
+
+\section{AlbAna Reconstruction}
+
+The AlbAna reconstruction package is located in
+\texttt{analysis/albana/}. The preparation script applies the frozen list of
+342 exclusion IDs and the documented text normalization to the verified
+10,742-row source. The partition script then recreates the deterministic,
+label-blind 80/10/10 split. Together, the scripts reconstruct the documented
+experimental corpus and split from the user-supplied source. The raw AlbAna
+source and the generated text-bearing CSV files are not included in the thesis
+repository. The user must obtain the source separately from the authors'
+repository.
+
+\section{Release Boundaries}
+
+The EduSenti repository states an MIT license, whereas the verified AlbAna
+source commit does not contain an explicit license file. The thesis repository
+does not redistribute either raw corpus or any generated text-bearing table.

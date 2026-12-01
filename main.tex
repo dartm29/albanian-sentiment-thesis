@@ -1,0 +1,129 @@
+% !BIB TS-program = biber
+
+\RequirePackage[l2tabu,orthodox]{nag}
+
+%\documentclass[headsepline,footsepline,footinclude=false,fontsize=11pt,paper=a4,listof=totoc,bibliography=totoc,BCOR=12mm,DIV=12]{scrbook} % two-sided
+\documentclass[
+  headsepline,
+  footsepline,
+  footinclude=false,
+  oneside,
+  open=any,
+  fontsize=11pt,
+  paper=a4,
+  listof=totoc,
+  bibliography=totoc
+]{scrbook} % one-sided
+
+% Thesis information
+\newcommand*{\getUniversity}{Technical University of Munich}
+\newcommand*{\getSchool}{Computation, Information and Technology}
+\newcommand*{\getFaculty}{Informatics}
+\newcommand*{\getDegree}{Information Engineering}
+
+\newcommand*{\getTitle}{Sentiment Analysis for Low-Resource Languages: a Case Study on Albanian}
+\newcommand*{\getAuthor}{Dart Musta}
+\newcommand*{\getDoctype}{Bachelor's Thesis}
+
+\newcommand*{\getExaminer}{Prof. Dr. Alexander M. Fraser}
+\newcommand*{\getAdvisor}{Dr. Shu Okabe}
+
+\newcommand*{\getKeywords}{
+  sentiment analysis;
+  Albanian;
+  low-resource natural language processing;
+  in-context learning;
+  cross-domain transfer
+}
+
+\newcommand*{\getSubmissionDate}{1 December 2026}
+\newcommand*{\getSubmissionLocation}{Heilbronn}
+
+\input{settings}
+
+% One-sided layout: chapters may start on even or odd pages
+\KOMAoptions{twoside=false,open=any}
+
+\begin{document}
+
+
+% Set page numbering to avoid "destination with the same identifier has been already used" warnings for front-matter pages.
+% (see https://en.wikibooks.org/wiki/LaTeX/Hyperlinks#Problems_with_Links_and_Pages).
+\pagenumbering{alph}
+
+\frontmatter{}
+
+\input{pages/title}
+\input{pages/declaration}
+\input{pages/acknowledgments}
+\input{pages/abstract}
+\microtypesetup{protrusion=false}
+\tableofcontents{}
+\microtypesetup{protrusion=true}
+
+\mainmatter{}
+
+\input{chapters/01_introduction}
+\input{chapters/02_background}
+\input{chapters/03_data}
+\input{chapters/04_methodology_experimental_design}
+\input{chapters/05_results}
+\input{chapters/06_discussion}
+\input{chapters/07_conclusion}
+
+\appendix{}
+\addpart{Appendix}
+
+\input{appendices/A_hyperparameters}
+\input{appendices/B_prompt_templates}
+\input{appendices/C_generative_results}
+\input{appendices/D_additional_results}
+\input{appendices/E_albana_reproducibility}
+\input{appendices/F_repository_information}
+
+\microtypesetup{protrusion=false}
+
+\addchap{Abbreviations}
+\begin{acronym}
+	\itemsep-.4\baselineskip
+	\acro{BERT}{Bidirectional Encoder Representations from Transformers}
+	\acro{CHRF}[chrF]{character \(n\)-gram F-score}
+	\acro{COVID19}[COVID-19]{coronavirus disease 2019}
+	\acro{CSV}{comma-separated values}
+	\acro{E5}{Embeddings from Bidirectional Encoder Representations}
+	\acro{F1}[F1]{F-score with equal weighting of precision and recall}
+	\acro{GLUE}{General Language Understanding Evaluation}
+	\acro{GLOVE}[GloVe]{Global Vectors for Word Representation}
+	\acro{GPU}{graphics processing unit}
+	\acro{ID}{identifier}
+	\acro{IMDB}[IMDb]{Internet Movie Database}
+	\acro{IQR}{interquartile range}
+	\acro{KATE}{kNN-Augmented in-conText Example selection}
+	\acro{KNN}[kNN]{\(k\)-nearest neighbours}
+	\acro{LABSE}[LaBSE]{Language-agnostic BERT Sentence Embedding}
+	\acro{LSTM}{long short-term memory}
+	\acro{MIT}{Massachusetts Institute of Technology}
+	\acro{MLQA}{Multilingual Question Answering}
+	\acro{NA}[N/A]{not applicable}
+	\acro{NF4}{4-bit NormalFloat data type}
+	\acro{NFKC}{Unicode Normalization Form KC}
+	\acro{NIPHK}{National Institute of Public Health of Kosovo}
+	\acro{NLP}{natural language processing}
+	\acro{ROBERTA}[RoBERTa]{Robustly Optimized BERT Pretraining Approach}
+	\acro{RQ}{research question}
+	\acro{SDPA}{scaled dot-product attention}
+	\acro{SHA256}[SHA-256]{Secure Hash Algorithm 256-bit}
+	\acro{SVM}{support-vector machine}
+	\acro{TFIDF}[TF--IDF]{term frequency--inverse document frequency}
+	\acro{URL}{Uniform Resource Locator}
+	\acro{XLMR}[XLM-R]{XLM-RoBERTa}
+	\acro{XNLI}{Cross-lingual Natural Language Inference}
+\end{acronym}
+
+\listoffigures{}
+\listoftables{}
+\microtypesetup{protrusion=true}
+\bibliographystyle{acl_natbib}
+\bibliography{bibliography}
+
+\end{document}

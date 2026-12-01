@@ -1,0 +1,324 @@
+% !TeX root = ../main.tex
+
+\chapter{Results}
+\label{ch:results}
+
+This chapter reports the results for the three research questions. \autoref{sec:results-rq1} compares the used models on EduSenti. \autoref{sec:results-rq2} examines demonstration selection and label-bias adjustment for Qwen3-8B. \autoref{sec:results-overlap-sensitivity} presents the overlap sensitivity analysis of EduSenti split. Lastly, \autoref{sec:results-rq3} reports the cross-domain results and compares performance across the two AlbAna annotation agreement groups. All of the reported values are recalculated from the aligned predictions for each test observation. As mentioned before the main metric remains macro-F1, while other metrics serve as supporting evidence.
+
+\section{RQ1: Comparison of Model Families}
+\label{sec:results-rq1}
+
+\paragraph{EduSenti.}
+
+The experimental settings used in this comparison are described in \autoref{ch:methodology}. All five EduSenti settings are evaluated on the same 118 test observations. \autoref{tab:rq1-results} shows that the largest observed macro-F1 score is 0.6741 for Qwen3-8B using fixed demonstrations and an additive label-bias adjustment tuned on the validation set. The frozen LaBSE + SVM score is 0.6640, followed by the fine-tuned LaBSE setting with 0.6588.
+
+\begin{table}[htbp]
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xrrrr@{}}
+    \toprule
+    \textbf{Setting} & \textbf{Acc.} & \textbf{Macro-F1} & \textbf{95\% interval} & \textbf{Weighted F1} \\
+    \midrule
+    XLM-R & 0.7373 & 0.6115 & [0.5068, 0.7093] & 0.7262 \\
+    Frozen LaBSE + SVM & 0.7203 & 0.6640 & [0.5697, 0.7531] & 0.7305 \\
+    Fine-tuned LaBSE & 0.7458 & 0.6588 & [0.5595, 0.7522] & 0.7417 \\
+    multilingual E5 & 0.6949 & 0.6144 & [0.5172, 0.7115] & 0.7060 \\
+    Qwen3-8B fixed, adjusted & \textbf{0.7712} & \textbf{0.6741} & [0.5725, 0.7689] & \textbf{0.7617} \\
+    \bottomrule
+  \end{tabularx}
+  \normalsize
+  \caption{Model results on the EduSenti test partition}
+  \label{tab:rq1-results}
+\end{table}
+
+The Qwen3-8B row in \autoref{tab:rq1-results} is the fixed-demonstration baseline used for RQ1. The three retrieval settings are examined separately in \autoref{sec:results-rq2} because they address demonstration selection. All ten 95\% intervals for the paired macro-F1 differences include zero for the five RQ1 settings. The observed differences therefore do not support a reliable ranking of these settings on EduSenti.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xrrr@{}}
+    \toprule
+    \textbf{EduSenti setting} & \textbf{Positive} & \textbf{Negative} & \textbf{Neutral} \\
+    \midrule
+    XLM-R & \textbf{0.8742} & 0.5714 & 0.3889 \\
+    Frozen LaBSE + linear SVM & 0.8148 & 0.6667 & \textbf{0.5106} \\
+    Fine-tuned LaBSE & 0.8456 & \textbf{0.6809} & 0.4500 \\
+    multilingual E5 & 0.8261 & 0.5490 & 0.4681 \\
+    Qwen3-8B fixed six-shot, adjusted & 0.8725 & 0.6792 & 0.4706 \\
+    \bottomrule
+  \end{tabularx}
+  \normalsize
+  \caption{Class-wise F1 scores for the EduSenti model comparison}
+  \label{tab:rq1-classwise}
+\end{table}
+
+F1 is highest for the positive class and lowest for the neutral class in all five settings. XLM-R obtains the highest positive class F1 of 0.8742, fine-tuned LaBSE the highest negative class F1 of 0.6809, and frozen LaBSE with a linear SVM the highest neutral-class F1 of 0.5106. There is no setting that performs the best across all three classes.
+
+The corresponding confusion matrices are reported in
+\autoref{fig:edusenti-rq1-confusion}.
+\vspace{-\baselineskip}
+
+\paragraph{AlbAna.}
+
+Two in-domain settings were evaluated on the AlbAna test partition. Their results are reported in \autoref{tab:rq1-albana-results}.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xrrrr@{}}
+    \toprule
+    \textbf{Setting} & \textbf{Accuracy} & \textbf{Macro-F1} & \textbf{95\% interval} & \textbf{Weighted F1} \\
+    \midrule
+    XLM-R & \textbf{0.7490} & \textbf{0.7296} & [0.6994, 0.7592] & \textbf{0.7465} \\
+    Qwen3-8B, adjusted & 0.7163 & 0.6985 & [0.6659, 0.7279] & 0.7151 \\
+    \bottomrule
+  \end{tabularx}
+  \normalsize
+  \caption{Results of the two in-domain settings on the AlbAna test partition}
+  \label{tab:rq1-albana-results}
+\end{table}
+
+XLM-R obtains higher observed scores for all three overall measures. The paired Qwen3-8B minus XLM-R difference in macro-F1 is \(-0.0312\), with a 95\% interval of \([-0.0667, 0.0040]\).  The comparison does not support a reliable ordering between the two settings, since the interval includes zero. They are treated as contextual evidence rather than as a second model family comparison.
+
+\section{RQ2: Demonstration Selection and Label-Bias Adjustment}
+\label{sec:results-rq2}
+
+\subsection{Demonstration Selection}
+
+On EduSenti, the demonstration selection experiment compares the fixed balanced six-shot setting with three retrieval settings: custom chrF++ top six, class-balanced chrF++, and chrF++ top six implemented with SacreBLEU.
+
+The results show that every raw retrieval variant of Qwen3-8B achieves higher macro-F1 than the fixed raw six-shot setting. All three raw paired intervals are above zero. The macro-F1 scores and paired differences between each retrieval setting and the fixed demonstration setting are displayed in \autoref{tab:rq2-selection-results}. The raw results capture the effect of demonstration selection alone since they do not include the additive adjustment.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \setlength{\tabcolsep}{3pt}
+  \renewcommand{\arraystretch}{1.12}
+  \begin{tabularx}{\textwidth}{@{}
+    >{\raggedright\arraybackslash}p{0.19\textwidth}
+    >{\centering\arraybackslash}p{0.115\textwidth}
+    >{\centering\arraybackslash}p{0.115\textwidth}
+    >{\centering\arraybackslash}X
+    >{\centering\arraybackslash}X@{}}
+    \toprule
+    \textbf{Retrieval}
+      & \textbf{Raw}
+      & \textbf{Adjusted}
+      & \textbf{Raw difference}
+      & \textbf{Adjusted difference} \\
+    \textbf{setting}
+      & \textbf{macro-F1}
+      & \textbf{macro-F1}
+      & \textbf{[95\% interval]}
+      & \textbf{[95\% interval]} \\
+    \midrule
+    Custom chrF++ top six
+      & 0.7115
+      & 0.7278
+      & \shortstack{+0.1187\\{[0.0325, 0.2059]}}
+      & \shortstack{+0.0537\\{[-0.0336, 0.1479]}} \\
+    Class-balanced chrF++
+      & 0.6973
+      & 0.6455
+      & \shortstack{+0.1045\\{[0.0166, 0.1927]}}
+      & \shortstack{-0.0286\\{[-0.1340, 0.0738]}} \\
+    chrF++ top six (SacreBLEU)
+      & 0.7417
+      & 0.7513
+      & \shortstack{+0.1489\\{[0.0567, 0.2416]}}
+      & \shortstack{+0.0772\\{[-0.0133, 0.1769]}} \\
+    \bottomrule
+  \end{tabularx}
+  \normalsize
+  \caption{Qwen3-8B demonstration retrieval results on the EduSenti test partition. All settings use six demonstrations. Differences are relative to the fixed balanced scores of 0.5928 (raw) and 0.6741 (adjusted).}
+  \label{tab:rq2-selection-results}
+\end{table}
+
+After adjustment, the paired intervals for all three retrieval settings compared with the fixed setting include zero. These comparisons concern the complete prediction settings rather than demonstration selection alone. The raw chrF++ setting implemented with SacreBLEU achieved the highest Qwen3-8B accuracy. It correctly classified 94 of 118 test examples (0.7966). After adjustment, its accuracy decreased to 0.7881, while macro-F1 increased from 0.7417 to 0.7513.
+
+\subsection{Label-Bias Adjustment}
+
+\autoref{tab:rq2-adjustment-results} compares raw and adjusted predictions
+derived from the same candidate-score files. The principal EduSenti
+fixed-prompt comparison improves from 0.5928 to 0.6741 macro-F1, a difference
+of 0.0813. Its paired interval is above zero. The adjustment constants were selected on the corresponding validation partition and then fixed for test evaluation in every setting. The AlbAna row comes from a separately executed in-domain experiment. Its retrieval protocol was also fixed before test evaluation. It is reported as secondary evidence because the main RQ2 comparison is conducted on EduSenti.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xrrrr@{}}
+    \toprule
+    \textbf{Demonstration setting} & \textbf{Raw} & \textbf{Adjusted} & \textbf{Difference} & \textbf{95\% paired interval} \\
+    \midrule
+    Fixed balanced six-shot & 0.5928 & 0.6741 & +0.0813 & [0.0014, 0.1564] \\
+    Custom chrF++ top-six & 0.7115 & 0.7278 & +0.0163 & [0.0000, 0.0386] \\
+    Class-balanced chrF++ & 0.6973 & 0.6455 & -0.0518 & [-0.1371, 0.0263] \\
+    chrF++ top six (SacreBLEU) & 0.7417 & 0.7513 & +0.0096 & [-0.0297, 0.0551] \\
+    \midrule
+    chrF++ top six (SacreBLEU), AlbAna & 0.6581 & 0.6985 & +0.0404 & [0.0208, 0.0593] \\
+    \bottomrule
+  \end{tabularx}
+  \normalsize
+  \caption{Effect of the additive label-bias adjustment for Qwen3-8B on EduSenti and AlbAna. The first four rows use EduSenti, and the final row uses AlbAna.}
+  \label{tab:rq2-adjustment-results}
+\end{table}
+
+The direction is not uniform. Four observed macro-F1 scores increase, whereas the
+class-balanced chrF++ setting decreases by 0.0518. The intervals for the fixed EduSenti setting and the AlbAna setting are above zero. The other three intervals include zero, and the custom chrF++ lower endpoint is exactly zero. The narrower AlbAna interval may reflect its larger test partition of 1,040 examples, compared with 118 for EduSenti. The evidence supports a positive
+effect in the fixed EduSenti and AlbAna settings but not a general claim that the adjustment
+improves sentiment classification across settings.
+
+\section{EduSenti Split-Overlap Sensitivity Analysis}
+\label{sec:results-overlap-sensitivity}
+
+The official EduSenti partitions contain two exact text overlaps. One between
+training and validation and one between training and test. All in-domain
+candidates classify the overlapping test observation correctly. Removing it
+decreases macro-F1 by at most 0.0013 across all audited in-domain EduSenti
+results. One example, the chrF++ (SacreBLEU) adjusted result changes
+from 0.7513 to 0.7506. The similarity selectors retrieve the identical training
+input at rank one. Because only one test observation overlaps with the training
+data and removing it produces only these small changes. It does not account for
+the differences in performance between the evaluated settings.
+
+Selected numerical sensitivity results are reported in
+\autoref{tab:appendix-overlap-sensitivity}.
+\vspace{-\baselineskip}
+
+\section{RQ3: Cross-Domain Transfer and Agreement}
+\label{sec:results-rq3}
+
+This section reports cross-domain performance for XLM-R and Qwen3-8B and then
+compares their results across the two AlbAna annotation agreement groups.
+
+\subsection{Bidirectional Transfer}
+
+XLM-R and Qwen3-8B are chosen because both have in-domain and cross-domain
+results for EduSenti and AlbAna. This allows performance to be compared within
+each model on the same target test partition.
+
+All available comparisons between in-domain and cross-domain performance show lower macro-F1 under
+cross-domain evaluation. The four evaluations on the target test partitions are summarized in
+\autoref{tab:cross-domain-results}.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.16\textwidth}>{\raggedright\arraybackslash}Xrrrr@{}}
+    \toprule
+    \textbf{Model} & \textbf{Direction} & \textbf{Accuracy} & \textbf{Macro-F1} & \textbf{95\% interval} & \textbf{Weighted F1} \\
+    \midrule
+    XLM-R & EduSenti to AlbAna & 0.5154 & 0.4568 & [0.4246, 0.4889] & 0.5216 \\
+    Qwen3-8B & EduSenti to AlbAna & 0.5308 & 0.5242 & [0.4914, 0.5566] & 0.5125 \\
+    XLM-R & AlbAna to EduSenti & 0.3051 & 0.2479 & [0.1843, 0.3177] & 0.2811 \\
+    Qwen3-8B & AlbAna to EduSenti & 0.3136 & 0.2738 & [0.1967, 0.3540] & 0.2987 \\
+    \bottomrule
+  \end{tabularx}
+  \normalsize
+  \caption{Cross-domain results on the fixed target test partitions}
+  \label{tab:cross-domain-results}
+\end{table}
+
+\autoref{tab:domain-loss-results} compares each transfer result with the same
+model's in-domain result on the target dataset. All four transfer results have
+lower macro-F1 than their corresponding in-domain results. Losses range from
+0.1743 to 0.4003. This is expected from the difference between educational
+feedback and social media comments.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.16\textwidth}>{\raggedright\arraybackslash}Xrrr@{}}
+    \toprule
+    \textbf{Model} & \textbf{Target domain} & \textbf{In-domain} & \textbf{Transfer} & \textbf{Loss (95\% interval)} \\
+    \midrule
+    XLM-R & AlbAna & 0.7296 & 0.4568 & 0.2729 [0.2321, 0.3131] \\
+    XLM-R & EduSenti & 0.6115 & 0.2479 & 0.3636 [0.2350, 0.4901] \\
+    Qwen3-8B & AlbAna & 0.6985 & 0.5242 & 0.1743 [0.1391, 0.2115] \\
+    Qwen3-8B & EduSenti & 0.6741 & 0.2738 & 0.4003 [0.2768, 0.5191] \\
+    \bottomrule
+  \end{tabularx}
+  \normalsize
+  \caption{Paired macro-F1 losses from in-domain to cross-domain evaluation on the same target test partition. XLM-R changes the training dataset. Qwen3-8B changes the source of the demonstrations and the validation set used for the adjustment.}
+  \label{tab:domain-loss-results}
+\end{table}
+
+Qwen3-8B has the higher observed cross-domain macro-F1 score in both directions. The paired Qwen3-8B minus XLM-R difference is 0.0674 [0.0275, 0.1075] for EduSenti to AlbAna and 0.0259 [-0.0743, 0.1247] for AlbAna to EduSenti. Only the first interval excludes zero. For Qwen3-8B's AlbAna-target comparison, demonstration retrieval changes from EduSenti training data to AlbAna training data and the bias values are selected on different validation partitions. The 0.1743 loss therefore compares complete prediction settings rather than isolating either change.
+
+Class-wise F1 scores and confusion matrices for the in-domain AlbAna references
+and cross-domain evaluations are reported in
+\autoref{tab:appendix-transfer-classwise} and
+\autoref{fig:cross-domain-confusion}.
+
+\newpage
+\subsection{Annotation-Agreement Groups}
+
+\autoref{tab:agreement-results} reports macro-F1 after each AlbAna target
+prediction set is divided into the 695 unanimously labelled test observations
+and the 345 majority-vote observations. A higher macro-F1 on the unanimous
+group is reported for all four evaluations.
+
+\begin{center}
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xrrrr@{}}
+    \toprule
+    \textbf{Evaluation} & \textbf{Unanimous} & \textbf{Majority} & \textbf{Difference} & \textbf{95\% interval} \\
+    \midrule
+    XLM-R, AlbAna in-domain & 0.8288 & 0.5340 & +0.2948 & [0.2292, 0.3620] \\
+    Qwen3-8B, AlbAna in-domain & 0.7712 & 0.5410 & +0.2302 & [0.1616, 0.3018] \\
+    XLM-R, EduSenti to AlbAna & 0.5153 & 0.3382 & +0.1770 & [0.1111, 0.2423] \\
+    Qwen3-8B, EduSenti to AlbAna & 0.5752 & 0.3704 & +0.2048 & [0.1392, 0.2710] \\
+    \bottomrule
+  \end{tabularx}
+  \normalsize
+  \captionof{table}{Macro-F1 by AlbAna annotation-agreement group}
+  \label{tab:agreement-results}
+\end{center}
+
+All four unanimous minus majority intervals are above zero. This is a
+consistent association in the evaluated predictions, but the result alone
+does not identify its cause. The groups may also differ in linguistic
+ambiguity, mixed sentiment, figurative language, or topics.
+
+\paragraph{Qualitative Examples from AlbAna}
+
+Two comments from the AlbAna test partition illustrate the predictions behind
+the overall results.
+
+\begin{center}
+  \centering
+  \footnotesize
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.11\textwidth}>{\raggedright\arraybackslash}p{0.34\textwidth}>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Case} & \textbf{Comment and annotation} & \textbf{In-domain} & \textbf{Cross-domain} \\
+    \midrule
+    Correct example
+      & ``Bravo forcaa ..ju lumt\"e .Respekt''\newline Positive, unanimous agreement
+      & XLM-R: positive\newline Qwen3-8B: positive
+      & XLM-R: positive\newline Qwen3-8B: positive \\
+    Error example
+      & ``Nom nom sosht edhe keq''\newline Positive, majority agreement
+      & XLM-R: negative\newline Qwen3-8B: neutral
+      & XLM-R: neutral\newline Qwen3-8B: negative \\
+    \bottomrule
+  \end{tabularx}
+  \normalsize
+  \captionof{table}{Qualitative examples from the AlbAna test partition}
+  \label{tab:qualitative-albana-examples}
+\end{center}
+
+The sentiment in the correct example is communicated through the expressions
+``Bravo'' (``well done''), ``ju lumt\"e'' (``well done''), and ``Respekt''
+(``respect''). The gold label is positive, and all four settings predict the
+same label.
+
+The second comment is written in informal Kosovo Albanian and expresses a
+positive assessment less directly through the phrase ``sosht edhe keq''
+(``it is not even bad''). Two annotators assigned a positive label, and one assigned
+neutral. None of the four settings predicts positive. The predictions are
+divided between neutral and negative. The use of the informal form ``sosht,''
+together with the negation and the word ``keq'' (``bad''), may have made the
+sentiment more difficult to identify. Nevertheless, this example alone cannot
+determine how each setting produced its prediction.

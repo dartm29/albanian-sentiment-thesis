@@ -1,0 +1,16 @@
+# Shared dependencies for the experiment notebooks.
+# Exact package versions are available for some runs only.
+-r requirements.txt
+accelerate
+datasets
+evaluate
+matplotlib
+sacrebleu
+scikit-learn
+seaborn
+sentence-transformers
+torch
+transformers
+
+# Install bitsandbytes separately for the Qwen notebooks. The cross-domain
+# Qwen notebook also imports flash-attn.

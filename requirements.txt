@@ -1,0 +1,5 @@
+# Dependencies for the analysis scripts and AlbAna reconstruction.
+# Python 3.12 is recommended; Python 3.9+ is supported.
+numpy==2.0.2; python_version < "3.11"
+numpy==2.3.5; python_version >= "3.11"
+pandas==2.2.3

@@ -1,0 +1,92 @@
+\chapter{Prompt Templates}
+\label{app:prompt-templates}
+
+The principal Qwen3-8B experiment uses the following user-prompt structure.
+The bracketed fields are placeholders; the training texts used as
+demonstrations are not reproduced in this appendix.
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize,breaklines=true]
+Task: Albanian sentiment classification.
+
+You must classify the sentiment of Albanian student feedback.
+
+Choose exactly one of these labels:
+positive = the text expresses satisfaction, approval, praise,
+           usefulness, or a positive opinion.
+negative = the text expresses dissatisfaction, criticism,
+           complaint, difficulty, or a negative opinion.
+neutral  = the text is factual, mixed, unclear, descriptive,
+           or does not express a clear sentiment.
+
+Rules:
+- Answer with exactly one label.
+- Valid labels are only: positive, negative, neutral.
+- Do not explain.
+- Do not write a sentence.
+
+Examples:
+Text: [training example]
+Answer: [gold label]
+...
+
+Now classify the following Albanian text.
+Text: [query]
+Answer:
+\end{lstlisting}
+
+The exact system message is: \enquote{You are a strict sentiment classifier.
+You must answer with only one word: positive, negative, or neutral. Do not
+reason. Do not explain.} The chat template uses
+\texttt{add\_generation\_prompt=True}, disables thinking when supported, and
+scores each label with one preceding space by mean token log-probability.
+
+\section{Demonstration Construction}
+
+The fixed setting uses six training observations, two from each sentiment
+class. Candidate demonstrations contain between 6 and 40
+whitespace-separated words; sampling and final shuffling use seed 42.
+Retrieval-based variants replace this fixed set for each query with one of the
+following training-only selections:
+
+\begin{itemize}
+  \item the overall top six under custom chrF++ with character order 6,
+        word order 2, and \(\beta=2\);
+  \item the top two examples per sentiment class under the same custom score;
+        or
+  \item chrF++ top six (SacreBLEU), adapted from
+        \textcite{ginn2024glossing} and implemented as
+        \texttt{CHRF(word\_order=2)}.
+\end{itemize}
+
+\section{Retrieval-Based and Cross-Domain Prompt}
+
+The cross-domain experiments and the AlbAna in-domain experiment use a shorter
+generic prompt. The examples are inserted in descending order under the
+SacreBLEU implementation of chrF++.
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize,breaklines=true]
+Task: Albanian sentiment classification.
+
+Classify the sentiment of the Albanian-language text.
+
+Possible labels:
+
+positive
+negative
+neutral
+
+Use the examples below as guidance.
+
+Text: [retrieved training example]
+Label: [gold label]
+...
+
+Text: [query]
+Label:
+\end{lstlisting}
+
+The exact system message is: \enquote{You classify Albanian-language text into
+positive, negative, or neutral sentiment. Return only the sentiment label.}
+Cross-domain retrieval and bias selection use the source-domain training and
+validation partitions. The AlbAna in-domain experiment uses AlbAna training
+and validation, respectively. Test labels are used only for final evaluation.

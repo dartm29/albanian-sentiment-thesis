@@ -1,0 +1,135 @@
+\chapter{Documented Experimental Configurations}
+\label{app:hyperparameters}
+
+This appendix reports the configurations documented for the primary and audited
+experiments from the notebooks. A checkpoint identifier specifies the model,
+but a repository revision was not preserved for every historical experiment.
+The remaining reproduction gaps are mentioned below.
+
+\section{Fine-Tuned Encoders}
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.15\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.22\textwidth}@{}}
+    \toprule
+    \textbf{System} & \textbf{Checkpoint} & \textbf{Optimisation} & \textbf{Selection} \\
+    \midrule
+    XLM-R, EduSenti
+      & XLM-R base
+      & Length 256; learning rate \(2\times10^{-5}\); batch 8; at most 20 epochs; weight decay 0.01; seed 42
+      & Validation weighted F1; patience 5; stopped after 13 epochs \\
+    \addlinespace
+    XLM-R, AlbAna
+      & XLM-R base
+      & Length 256; learning rate \(2\times10^{-5}\); batch 8; at most 20 epochs; weight decay 0.01; bfloat16; seed 42
+      & Validation weighted F1; patience 5; stopped after 14 epochs \\
+    \addlinespace
+    multilingual E5, EduSenti
+      & multilingual E5 base
+      & Prefix \texttt{query:}; length 256; learning rate \(1\times10^{-5}\); batch 8; 10 epochs; weight decay 0.01; warm-up ratio 0.1; maximum gradient norm 1.0; seed 42
+      & Validation weighted F1; patience 3; completed 10 epochs \\
+    \addlinespace
+    Fine-tuned LaBSE, EduSenti
+      & LaBSE
+      & Length 256; learning rate \(1\times10^{-5}\); batch 8; at most 10 epochs; weight decay 0.01; maximum gradient norm 1.0; mixed precision on GPU; seed 42
+      & Validation weighted F1; best epoch 4; stopped after epoch 7 \\
+    \bottomrule
+  \end{tabularx}
+  \normalsize
+  \caption{Documented configurations of the fine-tuned encoder experiments}
+  \label{tab:appendix-encoder-configurations}
+\end{table}
+
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+  \multicolumn{2}{l}{Exact checkpoint identifiers:} \\
+  XLM-R & \texttt{xlm-roberta-base} \\
+  multilingual E5 & \texttt{intfloat/multilingual-e5-base} \\
+  LaBSE & \texttt{sentence-transformers/LaBSE}
+\end{tabular}
+\end{center}
+
+The multilingual E5 and fine-tuned LaBSE losses use square-root-smoothed
+balanced class weights normalized to a mean of one. In positive, negative,
+neutral order, the recorded weights are approximately 0.6420, 1.1346, and
+1.2234.
+
+The retained fine-tuned LaBSE predictions require a specific provenance
+qualification. The historical notebook records
+\texttt{warmup\_ratio=0.1}. On the other hand, the second execution passes
+\texttt{warmup\_steps=0.1}. These arguments are not equivalent, so the second
+execution is not treated as an exact reconstruction of the historical training
+process. Its row-level predictions are retained as secondary audited evidence.
+The software environment for this execution is documented in the accompanying
+reproducibility records.
+
+\section{Frozen LaBSE Classifiers}
+
+The frozen representation is obtained from
+\texttt{sentence-transformers/LaBSE} in batches of 32 with normalized
+768-dimensional embeddings. The retained linear SVM uses balanced class
+weights, \texttt{random\_state=42}, and \texttt{max\_iter=10000}. The
+logistic-regression comparator uses balanced class weights,
+\texttt{random\_state=42}, \texttt{max\_iter=5000}, and the \texttt{lbfgs}
+solver. The linear SVM achieved a validation macro-F1 of 0.7730, compared with
+0.7354 for logistic regression, and was therefore chosen for test evaluation.
+
+\section{Generative and Cross-Domain Settings}
+
+The EduSenti in-domain Qwen3-8B run uses \texttt{Qwen/Qwen3-8B}, 4-bit NF4
+quantization, double quantization, and float16 computation. The fixed prompt
+contains six EduSenti training examples, two from each class. Candidate examples
+contain between 6 and 40 words separated by whitespace. Seed 42 is used for
+sampling and final shuffling. The positive label-bias constant remains zero,
+while the negative and neutral constants are searched in increments of 0.25. The selected constants are
+\((0,-7.0,-9.25)\) in positive, negative, neutral order, with a validation
+macro-F1 of 0.7769. This unique optimum remains unchanged over the ranges
+\([-12,12]\) and \([-20,20]\).
+
+The three EduSenti retrieval settings use the same Qwen3-8B candidate-scoring
+procedure. Custom chrF++ top-six retrieval selects the six highest-scoring
+training examples using character order 6, word order 2, and \(\beta=2\). The
+class-balanced variant selects the two highest scoring examples from each class
+under the same score. The SacreBLEU variant selects the six highest scoring
+training examples using \texttt{CHRF(word\_order=2)}. Demonstrations are
+retrieved from the training partition. The adjustment constants are selected on
+the validation partition before final test evaluation.
+
+The AlbAna in-domain Qwen3-8B run uses the same checkpoint at revision
+\texttt{b968826d}\allowbreak\texttt{9c46dd60}\allowbreak\texttt{66d109ea}\allowbreak\texttt{bc625518}\allowbreak\texttt{8de91218}. It uses 4-bit NF4
+quantization, double quantization, bfloat16 computation, and SDPA attention.
+For each query, it retrieves the six highest-scoring examples from the AlbAna
+training partition using chrF++ top-six retrieval, adapted from
+\textcite{ginn2024glossing} and implemented using SacreBLEU
+\texttt{CHRF(word\_order=2)}. The retrieval pool contains only examples
+containing between 6 and 40 words and is deterministically shuffled with seed
+42 before ranking. The selected constants are \((0,6.75,7.5)\), with a
+validation macro-F1 of 0.6985. This unique optimum remains unchanged over the
+ranges \([-8,8]\), \([-12,12]\), and \([-20,20]\). The constants are fixed
+before test evaluation.
+
+The bidirectional XLM-R cross-domain runs use the same core optimization
+configuration as the in-domain XLM-R runs and select checkpoints on the source
+validation partition. The Qwen3-8B cross-domain runs retrieve six
+demonstrations from the source training partition using the same paper-adapted
+chrF++ top-six method. For EduSenti to AlbAna, 26 pairs reach the highest
+validation macro-F1 of 0.8096 over the ranges \([-8,8]\), \([-12,12]\), and
+\([-20,20]\). The minimum squared bias magnitude rule selects
+\((0,6.0,0.5)\). For AlbAna to EduSenti, the selected constants are
+\((0,6.75,7.5)\), with a validation macro-F1 of 0.6985. This unique optimum
+remains unchanged over the same three ranges. All constants are given in
+positive, negative, neutral order and are fixed before test evaluation.
+
+The records for several historical runs do not preserve exact model revisions
+or complete software environments. The AlbAna in-domain and EduSenti to AlbAna
+Qwen3-8B experiments use revision
+\texttt{b968826d9c46dd6066d109eabc6255188de91218}. The fixed EduSenti recovery
+uses this revision as well. Its historical notebook although does not specify
+one. No revision is recorded for the historical AlbAna to EduSenti run. These
+missing records prevent every system from being reproduced exactly at the
+execution level. The reported evaluation metrics can still be recalculated
+from the retained prediction files and audit records. Complete software,
+hardware, and provenance information for the retained recovery executions is included in
+the reproducibility materials.

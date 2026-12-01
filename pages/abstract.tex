@@ -1,0 +1,8 @@
+\chapter{\abstractname}
+\enlargethispage{2\baselineskip}
+
+Sentiment classification assigns a label such as positive, negative, or neutral to a text. Fewer labelled resources are available for Albanian sentiment analysis than for widely studied languages. This thesis evaluates three modelling strategies on EduSenti educational feedback and AlbAna social media comments. The strategies are end-to-end fine-tuning (XLM-R, LaBSE, and multilingual E5), classification with frozen sentence embeddings (LaBSE with a linear support vector machine), and few-shot prompting (Qwen3-8B). The experiments also examine the choice of labelled examples for few-shot prompting, an additive label-bias adjustment tuned on the validation set, transfer between the two domains, and performance by annotation agreement.
+
+On the 118 EduSenti test examples, the five settings achieved macro-F1 scores from 0.6115 to 0.6741. Qwen3-8B with fixed examples and label-bias adjustment achieved the highest observed score. The paired confidence intervals for the differences all included zero, so the results suggest that all three strategies were competitive on EduSenti. Before adjustment, all three retrieval settings improved macro-F1 by more than 0.10 over the fixed Qwen3-8B prompt. For five in-domain settings, the adjustment raised four observed macro-F1 scores and lowered one.
+
+Macro-F1 fell substantially in all four comparisons between in-domain and cross-domain performance. In all four evaluations on AlbAna, higher annotation agreement was associated with higher macro-F1. The models scored higher on unanimously labelled examples than on examples labelled by majority vote.

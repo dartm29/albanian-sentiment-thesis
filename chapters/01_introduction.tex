@@ -1,0 +1,90 @@
+% !TeX root = ../main.tex
+% Add the above to each chapter to make compiling the PDF easier in some editors.
+
+\chapter{Introduction}
+\label{ch:introduction}
+
+\section{Motivation}
+\label{sec:motivation}
+\enlargethispage{\baselineskip}
+
+Sentiment classification classifies opinions expressed in text as positive,
+negative, or neutral. This is useful when the volume of
+feedback makes manual review difficult, but its reliability depends on the
+language and domain for which a system is developed. Albanian is a
+particularly relevant setting because the labelled corpora and task-specific
+tools available for it remain limited in comparison with those available for
+widely studied languages. Earlier work on Albanian sentiment analysis has
+therefore combined the creation of new resources with the evaluation of the
+models available at the time.
+
+The two corpora used in this thesis represent substantially different forms
+of language. The original AlbAna \parencite{kastrati2021albana} release contains
+10,742 Facebook comments posted in response to public health information during
+the COVID-19 pandemic. The experiments use the curated 10,400 comments
+corpus described in Chapter~\ref{ch:data}. The comments include informal
+spelling, slang, mixed sentiment, sarcasm, and class imbalance. EduSenti
+\parencite{nuci2024edusenti} contains 1,163 Albanian reviews of educational
+instructors, annotated for sentiment as well as emotion and educational topic.
+Together, these resources make it possible to study not only performance
+within one benchmark, but also what happens when a classifier is applied to
+a different domain.
+
+This thesis compares three approaches to sentiment classification. The first fine-tunes a multilingual encoder (XLM-R, LaBSE, or multilingual E5). The second trains a linear support vector machine on frozen LaBSE embeddings. The third uses few-shot prompting with an instruction-tuned model (Qwen3-8B). These approaches use supervision differently and impose different computational costs. Aggregate test performance alone does not describe all of the relevant behaviour.  The examples inside the prompt in generative models can change the prediction. The model can have a preference for a specific label. A change from educational feedback to informal social media comments presents a domain shift for all model families. Moreover the individual annotator labels inside AlbAna dataset allow for a comparison between examples with unanimous labels and examples resolved by majority vote. In this thesis these properties help to analyze performance, prompts, robustness of domain shift and annotation agreement.
+
+
+\section{Problem Statement}
+\label{sec:problem-statement}
+
+The EduSenti study evaluates fine-tuned language models on Albanian educational feedback \parencite{nuci2024edusenti}, while the study of AlbAna evaluates standard and deep-learning systems on Albanian social media comments \parencite{kastrati2021albana}. Both of these studies provide valuable datasets and baselines. They do not answer the questions explored here on how different model families perform on the same Albanian sentiment task, how demonstration selection and label-bias adjustment affect generative classification. Lastly, how performance changes across the two domains and annotation-agreement groups. The addressed problem in here is a three-class Albanian sentiment classification using a common set of labels and evaluation measures. As the primary metric Macro-F1 is used in order to have equal contributions of the performance of each class. Accuracy, weighted F1, class-wise measures help with supporting evidence. Claims are restricted to the evaluated datasets, models, and experimental settings. Lower performance on majority-vote examples is treated as an association with annotation agreement, rather than actual evidence that the model errors come from the disagreement itself.
+
+
+\section{Research Questions}
+\label{sec:research-questions}
+
+This thesis addresses the following research questions:
+
+\begin{enumerate}
+  \item \label{rq:performance}
+  How do multilingual encoders, sentence embedding models, and generative
+  models compare for Albanian sentiment classification?
+
+  \item \label{rq:datasets}
+  How do demonstration selection and label-bias adjustment affect
+  the performance of generative models in Albanian sentiment
+  classification?
+
+  \item \label{rq:models}
+  How well do Albanian sentiment models transfer between domains, and
+  how is their performance related to annotation agreement?
+\end{enumerate}
+
+
+\section{Contributions}
+\label{sec:contributions}
+
+The main contributions of this thesis are:
+
+\begin{itemize}
+  \item A comparison of multilingual encoders, sentence embedding models, and
+        generative approaches on the same EduSenti test examples, with bootstrap
+        estimates of uncertainty.
+  \item An analysis of how the choice of demonstrations from the training
+        partition and an additive label-bias adjustment tuned on the validation
+        set affect Qwen3-8B performance.
+  \item A bidirectional transfer evaluation between educational feedback
+        (EduSenti) and social media comments (AlbAna).
+  \item An annotation-agreement subgroup analysis of the AlbAna corpus.
+\end{itemize}
+
+\section{Code and Repository Information}
+\label{sec:repository-information}
+
+The thesis source files and reproducibility materials are available in the GitHub
+repository at \url{https://github.com/dartm29/albanian-sentiment-thesis}.
+The thesis repository contains the LaTeX source, evaluation scripts, selected
+experiment notebooks, and scripts for reconstructing and partitioning AlbAna.
+The raw datasets, row-level predictions, and model checkpoints are kept separately.
+\hyperref[app:repository-information]{Appendix~\ref*{app:repository-information}}
+describes how to regenerate the evaluation outputs and reconstruct the AlbAna
+partitions.

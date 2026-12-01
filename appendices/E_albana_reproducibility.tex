@@ -1,0 +1,63 @@
+\chapter{AlbAna Reproducibility Details}
+\label{app:albana-reproducibility}
+
+\section{Verified Source}
+
+The experiments use \texttt{Dataset/AlbAna.csv} from the authors' repository
+at commit
+\texttt{e0c8194832ab3957e9b8f53a23b97049139ba32e}. The verified source
+contains 10,742 rows and 13 columns. Its SHA-256 checksum is:
+
+\begin{center}
+\small\texttt{61983275c3ae20aac9c6b67271239f041d860eb620e47bdc208ed316a4b696a2}
+\end{center}
+
+A later Data in Brief release reports 10,132 comments
+\parencite{kadriu2022dataset}. It is a separate version and is not substituted
+for the verified 10,742-row source used by the experiments. The publications
+describe related collection material, but no row-level equivalence between
+the two releases is assumed in this thesis.
+
+\section{Frozen Curation Record}
+
+The model-ready corpus is reconstructed by applying the frozen 342 ID
+exclusion file to the verified source and then retaining the five experimental
+fields described in Chapter~\ref{ch:data}. The historical curation notes divide
+the removals into three-way annotation disagreements, conflicting duplicate
+groups, URL only or blank content, and repeated duplicate copies. The combined
+exclusion membership is preserved at row level. The audit does not retain the
+subtype assignment for every duplicate-related row. The 38 conflicting
+duplicates and 133 repeated copy counts are therefore historical manual
+curation summaries.
+
+The reconstructed 10,400-row corpus matches the frozen experimental corpus in
+column names, identifier order, and every field value. The verification is
+field-wise rather than a claim that independently serialized CSV files have
+identical bytes.
+
+\newpage
+\section{Deterministic Partition}
+
+For each retained comment, the fixed seed
+\begin{center}
+\texttt{AlbAna-label-blind-split-v1-2026}
+\end{center}
+is combined with the comment ID and hashed using SHA-256. Rows are ordered by
+the resulting hash. The first 8,320 IDs form the training partition. The next
+1,040 form the validation partition, and the final 1,040 form the test
+partition. The procedure does not use sentiment, agreement, row order, or text
+content.
+
+The reproduction checks verify:
+
+\begin{itemize}
+  \item 10,400 retained IDs with no duplicate identifiers;
+  \item the 8,320/1,040/1,040 split sizes;
+  \item the class and agreement counts reported in Chapter~\ref{ch:data};
+  \item disjoint partition membership;
+  \item no exact normalized-text overlap among the three partitions.
+\end{itemize}
+
+The preparation and partition scripts operate on a local copy of the verified
+source. The raw corpus is not included in the thesis repository because
+permission to redistribute that version of the source has not been established.

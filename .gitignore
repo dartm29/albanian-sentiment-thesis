@@ -1,0 +1,68 @@
+# macOS and editor files
+.DS_Store
+.vscode/
+
+# LaTeX build output
+build/
+build-acl-preview/
+tmp/
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.glg
+*.glo
+*.gls
+*.ist
+*.lof
+*.log
+*.lot
+*.out
+*.run.xml
+*.synctex.gz
+*.toc
+
+# Python and Jupyter caches
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# Secrets and local configuration
+.env
+.env.*
+*.key
+*.pem
+
+# Private or restricted research material
+data/raw/
+data/private/
+private/
+notebooks/exploratory/
+analysis/albana/AlbAna_original.csv
+analysis/albana/AlbAna_model_ready_10400.csv
+analysis/albana/AlbAna_train_80.csv
+analysis/albana/AlbAna_validation_10.csv
+analysis/albana/AlbAna_test_10.csv
+
+# Local notes and generated results
+/docs/
+/notebooks/NOTEBOOK_MANIFEST.csv
+
+# Local AlbAna checks
+analysis/albana/VERIFICATION_RECORD.md
+analysis/albana/verify_albana.py
+
+# Local release tools
+analysis/check_release.py
+analysis/sanitize_notebooks.py
+
+# Unused template and logo-maintenance files
+/THEMES.md
+crop-logos.cmd
+crop-logos.sh
+logos/tum-black_alt.pdf
+pages/cover.tex

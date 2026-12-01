@@ -1,0 +1,116 @@
+% !TeX root = ../main.tex
+
+\chapter{Background and Related Work}
+\label{ch:background}
+
+This chapter introduces concepts and prior work that helped with the positioning of the experiments. First it mentions sentiment classification in a low-resource setting, then reviews Albanian sentiment resources and systems. It proceeds by describing the model families and motivates the analyses of prompt construction, domain shift, and annotation agreement.
+
+\section{Sentiment Classification in a Low-Resource Setting}
+\label{sec:sentiment-low-resource}
+
+\paragraph{Sentiment classification.}
+Sentiment analysis studies opinions, attitudes, and affective evaluations in text. In the classification form, a model assigns one of the fixed sentiment labels to the text that is trying to classify \parencite{zhang2024llmsentiment}. The task that is presented here in this thesis uses three categories---positive, negative, and neutral---and one label is assigned to the complete review or comment. In this way it supports comparison between the two datasets, but within a single text there may be several sentiment targets or conflicting attitudes. AlbAna illustrates this difficulty. Its authors describe comments that praise medical staff in one clause while criticizing other people in another, as well as cases whose interpretation depends on sarcasm or irony \parencite{kastrati2021albana}. These mixed cases were not assigned to a separate category. Three annotators independently labelled the complete comment as positive, negative, or neutral, and the released final sentiment was obtained by majority vote. Therefore mixed sentiment could appear as annotator disagreement. Negation, spelling that is not standard, dialectal variation, and informal online language create ambiguity.
+
+\paragraph{Low-resource conditions.}
+The term low-resource does not only mean a small dataset size but it refers to several limitations in labelled/unlabelled data, tools, pretrained representations, or prior task evidence. The real limitation depends on the considered method \parencite{hedderich2021lowresource}. Here it refers to the limitation of labelled data, resources specific for Albanian, and sentiment benchmarks that were conducted before. Another review on low-resource sentiment analysis mentions data scarcity and evaluation resources as constraints, then describes as common responses transfer learning and multilingual pretrained models \parencite{yusuf2024lowresourcesentiment}. Several restrictions can be seen in other languages. \citet{diallo2021bambara} introduce a sentiment dataset for informal Bambara and describe variation in written Bambara as a challenge for developing language resources. Another example in Dravidian language sentiment classification, \textcite{subramanian2025tamiltulu} researched under limited annotated data and class imbalance Tamil and Tulu. All these studies try different languages and experimental settings. They show why numerical results from one low-resource benchmark cannot be assumed to transfer directly to another.
+
+\section{Albanian Sentiment Resources and Systems}
+\label{sec:albanian-resources}
+
+Sentiment analysis in Albanian language has emerged through several small resources that have specific domains rather than a single benchmark shared by all studies. The difference in these publications is in domain, labels, preprocessing, and evaluation. Therefore their scores are not treated as a direct ranking of sentiment models in Albanian. They describe their own experimental settings.
+
+\subsection{Earlier Corpora and Model Comparisons}
+\label{subsec:earlier-albanian-sentiment}
+
+AlbMoRe \parencite{cano2023albmore} contains 800 Albanian movie reviews
+collected from IMDb, with equal numbers of positive and negative documents.
+The accompanying baselines use term-frequency--inverse-document-frequency
+(TF--IDF) representations with a support-vector machine (SVM), logistic
+regression, a decision tree, and a random forest. AlbMoRe
+is principally a dataset contribution supported by preliminary conventional
+baselines. Its binary label space and review domain differ from the
+three-class datasets used in this thesis.
+
+\citet{vasili2021albanian} provide an earlier comparison of
+Albanian social media sentiment methods. Their Twitter experiments cover
+lexicon-based, conventional machine-learning, and neural approaches, using
+representations including bag-of-words, TF--IDF, Word2Vec, and GloVe. The
+reported strongest setting is a long short-term memory (LSTM) model with GloVe
+representations.
+This study broadens the methods and informal language examined for Albanian,
+but its dataset and protocol are not shared with the present experiments.
+
+\subsection{AlbAna}
+\label{subsec:background-albana}
+
+AlbAna \parencite{kastrati2021albana} was introduced for sentiment analysis
+of Albanian Facebook comments concerning the COVID-19 pandemic. The study
+reports 10,742 comments collected from posts by the National Institute of
+Public Health of Kosovo between March and August 2020. Each complete comment
+was labelled independently by three annotators, and the final positive,
+negative, or neutral sentiment was obtained by majority vote. Neutral
+comments form more than half of the published corpus, while positive comments
+are the smallest class.
+
+The original model comparison covers conventional classifiers, neural
+architectures, static embeddings, and multilingual Bidirectional Encoder
+Representations from Transformers (BERT). Its strongest reported system combines a bidirectional LSTM with an attention mechanism \parencite{kastrati2021albana}. The dataset saves the three individual annotations. This helps to distinguish unanimous final labels from two majority decisions or disagreeing labels. Here that information is used for subgroup evaluation and not as a model input. \textcite{kadriu2022dataset} later posted a related 10,132 comments dataset in the journal Data in Brief. It is not the same 10,742 comments dataset used here. No equivalence in rows is assumed between the two releases. The exact source and reconstruction procedure are recorded in \autoref{ch:data} and \autoref{app:albana-reproducibility} so that the datasets are not confused.
+
+\subsection{EduSenti}
+\label{subsec:background-edusenti}
+
+EduSenti dataset \parencite{nuci2024edusenti} contains educational feedback in Albanian and English. It has 1,163 Albanian reviews and 624 English reviews that are annotated for sentiment, emotion, and educational topic. The annotation process was iterative and held by two annotators. The authors report Krippendorff's~\(\alpha\) of 0.60 for sentiment, 0.64 for emotion, and 0.22 for topic. The relevant parts to conduct this thesis are only the Albanian sentiment labels. The EduSenti study also mentions a larger Albanian corpus which is unlabelled to examine pretraining and task fine-tuning from multilingual checkpoints. Overall, what is shown is that pretrained Albanian checkpoints do not improve the following experiment but fine-tuning the base XLM-RoBERTa checkpoint provides a useful baseline \parencite{nuci2024edusenti}. EduSenti is much smaller but more formal than AlbAna. This makes them relevant to assess the transfer on different domains of Albanian language.
+
+All these publications make related but distinct contributions. AlbMoRe, AlbAna, the later Data in Brief release, and EduSenti expand the annotated resources available for Albanian. AlbMoRe, the Twitter study, AlbAna, and EduSenti also present model experiments, but their results use different data, label spaces, partitions, and metrics. Therefore those results establish context instead of comparing their scores directly.
+
+\section{Model Families}
+\label{sec:model-families}
+
+The experiments compare three ways that a model is used for sentiment classification: end-to-end fine-tuning a multilingual encoder, fixed sentence embeddings with a shallow classifier, and prompting a generative model tuned with instructions. They describe how a model is used rather than three different architectures. The exact experimental settings are defined in \autoref{ch:methodology}.
+
+\subsection{Multilingual Encoders}
+\label{subsec:fine-tuned-encoders}
+
+A multilingual encoder maps an input sequence to contextual token representations. For supervised classification, an output layer which is specific for a task can be added and all encoder parameters updated on labelled examples. This allows the representation to adapt to the target task, but it also requires training data and can be sensitive to a small labelled sample.
+
+XLM-RoBERTa (XLM-R) \parencite{conneau2020xlmr} is a multilingual masked language model pretrained on one hundred languages. Its original evaluation includes XNLI cross-lingual classification, MLQA question answering, named-entity recognition, and the English GLUE benchmark. It was not introduced as a model specific for sentiment classification. Albanian language is included in its pretraining corpus, but Albanian accounts for only 0.22\% of the data \parencite{nuci2024edusenti}. Its inclusion makes transfer possible to Albanian but does not guarantee equal representation or performance for every language.
+
+Language-agnostic BERT Sentence Embedding (LaBSE) \parencite{feng2022labse} was developed as a language-agnostic sentence embedding model for more than 109 languages including Albanian. Its evaluations are on cross-lingual sentence retrieval and bitext mining. The model can supply fixed sentence vectors, but its encoder can also be adapted through end-to-end fine-tuning for a target classifier.
+
+Multilingual E5 \parencite{wang2024multilinguale5} was also developed for multilingual text embedding. It uses an XLM-R backbone and is trained through large scaled multilingual learning followed by supervised fine-tuning on text pair classification. The report does not provide an evaluation specific to Albanian language. Here it is adapted to be used as a sentiment sequence classifier, a task not covered in its original evaluation.
+
+\subsection{Fixed Sentence Embeddings}
+\label{subsec:fixed-embeddings}
+\enlargethispage{\baselineskip}
+
+An embedding pipeline maps each text to a fixed length vector, then trains a classifier, such as logistic regression or a linear support vector machine. Only the shallow classifier learns from the sentiment labels, the sentence encoder remains fixed. So label learning is divided from extraction of representation. This provides an easy alternative instead of updating the full encoder. The same pretrained architecture may appear in both an embedding and a fine-tuned setting. The only distinction is in the training process.
+
+\subsection{Instruction-Tuned Generative Models}
+\label{subsec:generative-models}
+
+An instruction-tuned generative model can perform classification by receiving a task instruction and returning one of the allowed labels. In in-context learning, the prompt has inside labelled examples which do not update the model parameters. These prompt examples are often called demonstrations. Example choice is part of the method rather than a neutral formatting detail. \textcite{liu2022incontext} propose kNN-Augmented in-conText Example selection (KATE), which embeds the candidate training examples and the query. It retrieves the nearest examples by cosine or Euclidean distance and places their input/label pairs in the prompt. Their results show that few-shot performance can be improved by semantically similar examples. They do not evaluate Albanian sentiment or the character-based retrieval methods used here. The performance of large language models on sentiment analysis also depends on the task and supervision setting. \textcite{zhang2024llmsentiment} found that the evaluated large models are competitive in several zero and few-shot settings, but do not replace smaller specific task models on more structured sentiment tasks. Rather than assuming that model size will provide the strongest classifier, this supports direct evaluation. In-context classification is biased to some label strings independently of the input. \textcite{zhao2021calibrate} estimate a content-free output distribution from inputs such as \texttt{N/A} and apply a diagonal rescaling intended to make the content-free class scores uniform. \textcite{fei2023labelbias} distinguish vanilla-label, context-label, and domain-label bias, and propose domain-context calibration based on random words sampled from the task domain. These approaches propose that label preference can materially affect in-context classification. None of them is the algorithm used here. The present experiments use an additive label-bias adjustment tuned on the validation set. Exact definition and evidence boundary are given in \autoref{ch:methodology}.
+
+\section{Robustness and Annotation Agreement}
+\label{sec:robustness-agreement}
+
+In in-domain evaluation training and test examples are selected from closely related data. This is different from cross-domain evaluation as it changes the target distribution. \textcite{deraedt2023distribution}, for example, train sentiment models on English IMDb reviews and evaluate zero-shot transfer across 13 languages and several target domains.
+
+Annotation agreement provides a second view of difficulty. AlbAna includes
+examples on which all three annotators selected the same label and examples
+whose final label follows a two-to-one majority. More generally,
+\citet{davani2022disagreements} argue that majority voting can discard
+systematic differences in subjective annotations and show how
+annotator-specific modelling can preserve those perspectives. Individual-
+annotator modelling is outside the present experimental design: the retained
+prediction workflow targets the released final sentiment, while the individual
+labels are used only to derive agreement groups. Performance is therefore
+compared between AlbAna's unanimous and majority-vote subgroups. This can reveal
+an association between human agreement and model performance, but it cannot
+establish that disagreement causes errors or that unanimous examples are
+naturally easy.
+
+\section{Research Gap}
+\label{sec:research-gap}
+\enlargethispage{2\baselineskip}
+
+The reviewed Albanian studies provide corpora and baselines for movie reviews \parencite{cano2023albmore}, Twitter posts \parencite{vasili2021albanian}, Facebook comments related to the pandemic \parencite{kastrati2021albana,kadriu2022dataset}, and educational feedback \parencite{nuci2024edusenti}. None of these studies integrates the questions presented here in one evaluation. A comparison of different model approaches on the same test reports. Analysis of demonstration selection and label-bias adjustment from candidate scores. Lastly an observation of transfer between two Albanian domains side by side with performance of annotation agreement subgroups. The research gap is limited to the reviewed literature. It does not mean that every Albanian sentiment publication has been covered. In the following chapters it is explored using fixed data splits and a label space consisting of three classes.

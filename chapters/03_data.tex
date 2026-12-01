@@ -1,0 +1,331 @@
+% !TeX root = ../main.tex
+
+\chapter{Data}
+\label{ch:data}
+The experiments that were performed here use two existing Albanian datasets: EduSenti \parencite{nuci2024edusenti} and AlbAna \parencite{kastrati2021albana}. They provide positive, negative, and neutral labels, but they are different in size, domain, collection, and in the style of writing. EduSenti has educational feedback, whereas AlbAna contains informal social media comments. These datasets introduce different aspects in the experimental setting instead of giving identical benchmarks. The sentiment models use only the Albanian part of EduSenti and the textual content of AlbAna. Metadata consisting of timestamps, Facebook post URLs, reaction counts, and COVID-19 statistics are excluded from the input. In this chapter, datasets origins, annotations, curation, partitions as well as licensing and limitations are documented. The experimental usage of the splits is explained in \autoref{ch:methodology}.
+
+
+\section{EduSenti: Educational Feedback}
+\label{sec:edusenti}
+
+\subsection{Corpus and Annotation}
+\label{subsec:edusenti-corpus-annotation}
+EduSenti \parencite{nuci2024edusenti} was introduced as a resource for sentiment analysis of educational feedback in Albanian and English. The dataset was gathered from second and third year computer science students. All comments are based on reflective paper discussions about their courses, professors, and institution. The Albanian part has 1,163 reviews. The released data and splits are available in the authors' repository.\footnote{\url{https://github.com/uic-nlp-lab/edusenti}}
+Besides sentiment, the resource includes annotations for emotion and an educational topic field, which the source paper also calls aspect. Sentiment is represented by three classes: positive, neutral, and negative. The emotion categories include fear, sadness, anger, surprise, joy, and love, while the educational topics cover categories such as course, professor, project, evaluation, institution, and online learning \cite{nuci2024edusenti}. In this thesis, only the sentiment label is used as a prediction target. Emotion and topic annotations are not supplied as additional model features.
+The authors describe an iterative annotation procedure involving two annotators and report inter-annotator agreement using Krippendorff's~\(\alpha\). The reported value for sentiment is 0.60, compared with 0.64 for emotion and 0.22 for the topic/aspect annotation \cite{nuci2024edusenti}. These figures are useful for understanding the original annotation process but are not used to alter the sentiment labels in the experiments conducted here.
+
+
+\subsection{Class Distribution and Experimental Partition}
+\label{subsec:edusenti-distribution-partition}
+The Albanian subset is imbalanced towards positive sentiment. It contains 727 positive, 234 negative, and 202 neutral observations. These figures were independently confirmed from the corpus used in the experiments.
+The experiments use the supplied train, validation, and test index files. They partition the 1,163 observations into 927 training examples, 118 validation examples, and 118 test examples. The corresponding class counts are shown in Table \ref{tab:edusenti-splits}.
+
+\begin{table}[htbp]
+  \centering
+  \begin{tabular*}{\textwidth}{
+    @{\extracolsep{\fill}}
+    l
+    r
+    r
+    r
+    r
+    @{}
+  }
+    \toprule
+    \textbf{Split}
+      & \textbf{Positive}
+      & \textbf{Negative}
+      & \textbf{Neutral}
+      & \textbf{Total} \\
+    \midrule
+
+    Training
+      & 581
+      & 186
+      & 160
+      & 927 \\
+
+    \addlinespace
+
+    Validation
+      & 73
+      & 24
+      & 21
+      & 118 \\
+
+    \addlinespace
+
+    Test
+      & 73
+      & 24
+      & 21
+      & 118 \\
+
+    \midrule
+
+    \textbf{Total}
+      & \textbf{727}
+      & \textbf{234}
+      & \textbf{202}
+      & \textbf{1,163} \\
+
+    \bottomrule
+  \end{tabular*}
+  \caption[EduSenti class distribution]{
+    EduSenti class distribution across the experimental partitions.
+  }
+  \label{tab:edusenti-splits}
+\end{table}
+
+The supplied EduSenti partitions are retained unchanged. Their experimental
+roles and the evaluation measures applied to the 118 test observations are
+defined in Chapter~\ref{ch:methodology}.
+
+
+\section{AlbAna: COVID-19 Social Media Comments}
+\label{sec:albana}
+
+\subsection{Corpus Collection and Annotation}
+\label{subsec:albana-collection-annotation}
+AlbAna \parencite{kastrati2021albana} was introduced for sentiment analysis of
+Albanian social media comments. The dataset contains comments written in
+response to posts published on the official Facebook page of the National
+Institute of Public Health of Kosovo (NIPHK) concerning the spread of
+COVID-19. The collection period ran from 13 March to 15 August 2020. The
+verified source used here is available in the authors' repository.\footnote{\url{https://github.com/lule-ahmedi/AlbAna/tree/main/Dataset}}
+The authors used CommentExporter to retrieve the Facebook comments. The version of the tool used for collection was limited to exporting a maximum of 300 comments at a time and excluded replies. Consequently, a small number of dates with more than 300 comments were not completely represented. Other dates were absent because the NIPHK had not published an official post on those days \cite{kastrati2021albana}. The corpus should therefore be regarded as a large sample of the relevant Facebook discussion rather than an exhaustive archive of all comments posted during that period.
+The verified release has 13 attributes such as comment text, reaction count, timestamps and post URL, COVID-19 statistics, the three individual annotations, and the final label. Three Computer Engineering students from the University of Prishtina, each annotated every comment by giving one label. Labels consisted of positive, negative and neutral and the final label was selected by majority \parencite{kastrati2021albana}. Comments that had mixed sentiment were hard to annotate. On top of that tones of irony or sarcasm made it difficult to agree on one label \parencite{kastrati2021albana}. The paper itself mentions Pearson correlations of 0.57 between annotators 1 and 2, 0.62 for annotators 1 and 3, and 0.46 for annotators 2 and 3. The distribution of classes is firmly imbalanced in the original dataset.
+
+\begin{table}[htbp]
+  \centering
+  \begin{tabular*}{\textwidth}{
+    @{\extracolsep{\fill}}
+    l
+    r
+    r
+    @{}
+  }
+    \toprule
+    \textbf{Sentiment}
+      & \textbf{Comments}
+      & \textbf{Share} \\
+    \midrule
+    Positive & 1,677 & 15.6\% \\
+    \addlinespace
+    Negative & 3,010 & 28.0\% \\
+    \addlinespace
+    Neutral & 6,055 & 56.4\% \\
+    \midrule
+    \textbf{Total}
+      & \textbf{10,742}
+      & \textbf{100\%} \\
+    \bottomrule
+  \end{tabular*}
+  \caption[Class distribution of original AlbAna]{
+    Class distribution of original AlbAna
+    \textcite{kastrati2021albana}.
+  }
+  \label{tab:albana-original-distribution}
+\end{table}
+
+
+\subsection{Data Quality Control and Refinement}
+\label{subsec:albana-quality-control}
+The original AlbAna release contained 10,742 rows and was not used directly for training.
+Before constructing the experimental partitions, the dataset was manually
+inspected for annotation conflicts, unusable observations, and duplicate
+content. This curation preceded the model comparisons and was not based on
+their results. The released comment field was then retained with the limited,
+deterministic normalization described below.
+The first criterion concerned comments for which there was no majority label. In 149 observations, all three annotators selected different sentiment classes. Since positive, neutral, and negative each received one vote, these examples did not have an actual majority decision and were excluded.
+Duplicate comments were inspected separately. The initial manual curation was
+completed before the present reproducibility audit. Its surviving record is
+referred to here as the \emph{historical manual-curation record}. According to
+that record, 38 rows belonged to conflicting duplicate groups, meaning that
+repeated content was associated with inconsistent final sentiment labels.
+Two of these rows were also among the 149 three-way disagreements. The union
+of the two exclusion categories therefore contains (149+38-2=185) unique
+observations. Removing these cases reduced the dataset from 10,742 to 10,557
+observations.
+
+The remaining observations were inspected for unusable content. Twenty three
+comments containing only a URL and one blank comment were removed. Comments containing
+only emoji, symbols, or punctuation were not automatically discarded when
+their content could still convey sentiment. Finally, the historical record
+states that repeated copies from duplicate groups carrying the same final
+label were reduced to one representative, removing 133 additional copies.
+
+\begin{table}[htbp]
+  \centering
+  \begin{tabularx}{\textwidth}{@{}Xrr@{}}
+    \toprule
+    \textbf{Step}
+      & \textbf{Rows removed}
+      & \textbf{Rows remaining} \\
+    \midrule
+    Original dataset
+      & --
+      & 10,742 \\
+    \addlinespace
+    Three-way disagreement / conflicting duplicates
+      & 185 unique rows
+      & 10,557 \\
+    \addlinespace
+    URL-only comments
+      & 23
+      & 10,534 \\
+    \addlinespace
+    Blank comment
+      & 1
+      & 10,533 \\
+    \addlinespace
+    Repeated same-label duplicate copies
+      & 133
+      & \textbf{10,400} \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Refinement of the AlbAna corpus}
+  \label{tab:albana-refinement}
+\end{table}
+
+\FloatBarrier
+
+In total, 342 observations were removed, leaving a final model-ready corpus
+of 10,400 comments. The exact excluded IDs were subsequently frozen so that
+the experimental corpus can be reconstructed from the verified source. The
+reproducibility record preserves the combined 342 ID exclusion set, but not a
+row-level assignment of every duplicate exclusion for the 38 conflicting
+duplicate or 133 repeated copy subtype. Those two subtype counts therefore
+come from the historical manual-curation record. The combined
+exclusion membership and the final 10,400-row corpus are directly
+reproducible.
+
+The representation ready for the model contains fields \texttt{id}, \texttt{text}, \texttt{label}, \texttt{annotation\_\allowbreak agreement}, and \texttt{agreement\_\allowbreak count}. Metadata such as reaction count, timestamps, Facebook post URL, COVID-19 statistics, and individual annotator labels were excluded and not given as an input. Labels were given a specific numerical ID as 0 = neutral, 1 = positive, and 2 = negative. Before passing the input to the model, some deterministic transformations are applied. This reconstruction consists of Unicode NFKC normalization, removal of zero-width joiner and non-joiner characters, replacement of embedded URLs with a \texttt{<URL>} marker, and normalization of repeated whitespace. The outcoming result has the same text as the refined 10,400 comments corpus used in the experiments. This preprocessing is different from the one used in original AlbAna experiments. \textcite{kastrati2021albana} removed punctuation, lowercased the comments, words of two characters or fewer, and retained only words made entirely of letters. Instead in the corpus used here things like punctuation, casing, emoji, and informal orthographic forms were mostly retained because they can have relevant information for the sentiment. The final class distribution after the refinement is displayed in \autoref{tab:albana-refined-distribution}.
+
+\begin{table}[htbp]
+  \centering
+  \begin{tabular*}{\textwidth}{
+    @{\extracolsep{\fill}}
+    l
+    r
+    r
+    @{}
+  }
+    \toprule
+    \textbf{Sentiment}
+      & \textbf{Comments}
+      & \textbf{Share} \\
+    \midrule
+    Neutral
+      & 5,814
+      & 55.90\% \\
+    \addlinespace
+    Positive
+      & 1,607
+      & 15.45\% \\
+    \addlinespace
+    Negative
+      & 2,979
+      & 28.64\% \\
+    \midrule
+    \textbf{Total}
+      & \textbf{10,400}
+      & \textbf{100\%} \\
+    \bottomrule
+  \end{tabular*}
+  \caption[Class distribution of the refined AlbAna]{%
+  Class distribution of the refined AlbAna. Because of rounding individual
+  percentages may not sum exactly to 100\%.
+}
+  \label{tab:albana-refined-distribution}
+\end{table}
+
+\FloatBarrier
+The refinements performed here do not change the class imbalance that the original AlbAna had. The majority class remains neutral and the positive class is the least frequent. All the counts are reproduced in the dataset verification record.
+
+
+
+\subsection{Annotation Agreement}
+\label{subsec:albana-annotation-agreement}
+
+For every comment, AlbAna keeps track of every label from each annotator. Agreement at the end is counted by the number of labels that match the final label. A comment can be unanimous if all annotators agree with each other or it can be majority-vote when two annotators agree. Other comments that have three different labels were discarded as they do not have a majority label. This process happened during quality control step. Between 10,400 comments, 6,913 (66.47\%) are unanimous and 3,487 (33.53\%) are majority-vote. The agreement category is not supplied to the sentiment models and is not used to construct the data partitions. The only purpose it has is to assist on the subgroup analysis in the RQ3. The comparison of the performance between unanimous and majority-vote comments. All and all this evaluation associates the relation between human agreement and model performance but it does not settle that classification errors are caused by disagreement.
+
+
+\subsection{Label-Blind Data Partition}
+\label{subsec:albana-label-blind-partition}
+
+The refined corpus is divided in an 80:10:10 ratio where 8,320 are training, 1,040 are validation, and 1,040 are test observations. The partition is label-blind because no label or any other annotation category is used. Every ID from the comments is mixed with the fixed seed \texttt{AlbAna-label-blind-split-v1-2026} and hashed by SHA-256. The resulting hash is then used to order them in the agreed 80:10:10 ratio. \autoref{tab:albana-splits} shows the final classes and the agreement counts.
+
+\begin{table}[htbp]
+  \centering
+  \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+    \toprule
+    & \multicolumn{3}{c}{\textbf{Sentiment}} & \multicolumn{2}{c}{\textbf{Agreement}} & \\
+    \cmidrule(lr){2-4}\cmidrule(lr){5-6}
+    \textbf{Split}
+      & \textbf{Neutral}
+      & \textbf{Positive}
+      & \textbf{Negative}
+      & \textbf{Unanimous}
+      & \textbf{Majority}
+      & \textbf{Total} \\
+    \midrule
+    Training & 4,633 & 1,306 & 2,381 & 5,515 & 2,805 & 8,320 \\
+    Validation & 602 & 158 & 280 & 703 & 337 & 1,040 \\
+    Test & 579 & 143 & 318 & 695 & 345 & 1,040 \\
+    \midrule
+    \textbf{Total} & \textbf{5,814} & \textbf{1,607} & \textbf{2,979} & \textbf{6,913} & \textbf{3,487} & \textbf{10,400} \\
+    \bottomrule
+  \end{tabular*}
+  \caption{AlbAna class and agreement counts across the experimental partitions}
+  \label{tab:albana-splits}
+\end{table}
+
+The reconstruction checks that each of the preserved IDs is present in only one of the partitions. It confirms that the reconstructed corpus and tables of partitions equal the experimental files in row level. The check goes even further to show that every normalized text is also present in only one of the partitions. As mentioned before the duplicates were removed before partitioning and this final check guarantees that no duplicate is restored from normalization or from spliting. Lastly, the percentage of each class over partitions is similar but not identical because the partition was label-blind and not proportional to the classes.
+
+
+\section{Comparison of the Datasets}
+\label{sec:dataset-comparison}
+
+Table \ref{tab:dataset-comparison} summarizes the main differences between the
+two experimental corpora. Text length is calculated on the exact model input
+as whitespace-delimited words and is reported as the median and interquartile
+range (IQR).
+
+The datasets therefore provide complementary rather than equivalent tests.
+EduSenti is smaller, more formal, and dominated by positive reviews, while
+AlbAna is larger, more informal, and dominated by neutral comments. The
+supplied EduSenti partitions have disjoint row IDs but contain two exact text
+overlaps: one between training and validation and one between training and
+test. The training--validation pair is an exact-record overlap. The
+training and test pair has identical model input, sentiment label, and topic but
+different emotion metadata. These overlaps are disclosed, and the
+training--test case is examined through a sensitivity analysis. AlbAna has no
+exact normalized text overlap after duplicate removal and partitioning. Its
+social media setting, class imbalance, and considerable majority-vote subset
+remain AlbAna limitations.
+
+\begin{table}[htbp]
+  \centering
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Characteristic} & \textbf{EduSenti} & \textbf{AlbAna} \\
+    \midrule
+    Experimental size & 1,163 reviews & 10,400 comments after curation \\
+    Domain and source & Educational feedback from university students & COVID-19 comments from Facebook \\
+    Annotation & Two annotators; sentiment \(\alpha=0.60\) & Three annotators; final label by majority vote \\
+    Majority class & Positive: 727 (62.51\%) & Neutral: 5,814 (55.90\%) \\
+    Median text length & 25 words (IQR: 18--36) & 10 words (IQR: 5--19) \\
+    Partition & Supplied 80:10:10 indices (927/118/118) & Label-blind 80:10:10 hash split (8,320/1,040/1,040) \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Comparison of the datasets used in the experiments}
+  \label{tab:dataset-comparison}
+\end{table}
+
+\vspace{-\baselineskip}
+\section{Licensing, Ethical Considerations, and Reproducibility}
+\label{sec:data-ethics-reproducibility}
+\enlargethispage{3\baselineskip}
+
+When it comes to ethical considerations, the two datasets used in here are authored by other humans. First EduSenti, that contains feedback from students regarding courses, professors, institutions and second AlbAna that contains Facebooks comments during pandemic time. For AlbAna its source is accessible by everyone in the internet. It does not state any license file. Default copyright restrictions apply and the raw dataset therefore is not included in the final repository. Even though being public, it does not mean that there should not be any privacy concerns when it comes to reusing it. On the other hand EduSenti mentions an MIT license in its README \parencite{edusentiRepository}. The official AlbAna repository provides the verified source file consisting of 10,742 rows \parencite{albanaRepository}. This is not the same dataset as the corpus of 10,132 comments introduced later in Data in Brief \parencite{kadriu2022dataset}. AlbAna reconstruction can be done from the verified source file, its SHA-256 checksum, the frozen list of 342 excluded IDs, and the deterministic preparation and partition scripts. For EduSenti however its original split files are used, supplied from their author. With these materials the reconstruction of the datasets used here can be done. Lastly, another aspect to consider is that these datasets should not be interpreted as representatives of Albanian speakers. AlbAna displays Facebook comments in Kosovo during a particular time of COVID-19 pandemic. EduSenti reflects a specific university setting. Their class distributions, dialectal and informal language, collection of data, and uncertainty during annotation limit the conclusions supported by the experiments.

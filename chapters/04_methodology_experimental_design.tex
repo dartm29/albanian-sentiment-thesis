@@ -1,0 +1,269 @@
+% !TeX root = ../main.tex
+
+\chapter{Methodology and Experimental Design}
+\label{ch:methodology}
+
+How are the experiments conducted in order to answer the three research questions? This chapter reports the full process. From model training and demonstration retrieval to configuration selection and final evaluation. Demonstrations are retrieved from the relevant training partition. The validation partition is used to select checkpoints and label-bias adjustment constants, and the test partition is used for reporting final performance. Every experiment uses the datasets and fixed partitions introduced in \autoref{ch:data}. The chapter also distinguishes primary evidence from exploratory as their configurations were developed after test results had been inspected.
+
+
+\section{Experimental Overview}
+\label{sec:experimental-overview}
+
+The study gives each research question a valid source of evidence by integrating in-domain comparisons and classification analysis from generative model with cross-domain evaluation. As mentioned before the sentiment classification is performed on three classes. The scope of each experiment is displayed in \autoref{tab:rq-experimental-map}.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{@{}p{0.10\textwidth}>{\raggedright\arraybackslash}p{0.36\textwidth}>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Question}
+      & \textbf{Experiments}
+      & \textbf{Scope} \\
+    \midrule
+    RQ1
+      & XLM-R, fine-tuned LaBSE, multilingual E5, frozen LaBSE embeddings with a linear SVM, and Qwen3-8B on EduSenti
+      & Comparison of encoder-based, embedding-based, and generative approaches on one shared test partition. In-domain XLM-R on AlbAna provides a second dataset-specific reference. \\
+    \addlinespace
+    RQ2
+      & Qwen3-8B before and after label-bias adjustment
+      & Raw comparisons examine demonstration selection. Adjusted comparisons examine the complete prediction settings because both the demonstrations and the validation-selected constants may differ. The AlbAna pair provides secondary evidence. \\
+    \addlinespace
+    RQ3
+      & Bidirectional EduSenti--AlbAna transfer with XLM-R and Qwen3-8B; AlbAna in-domain references and agreement subgroups
+      & Cross-domain results use source-domain training or demonstrations and source-domain validation only. Four AlbAna-target prediction sets are also separated into unanimous and majority-vote examples. \\
+    \bottomrule
+  \end{tabularx}
+  \normalsize
+  \caption{Experimental evidence used for the three research questions}
+  \label{tab:rq-experimental-map}
+\end{table}
+
+The main analysis metric is chosen to be Macro-F1 as both EduSenti and AlbAna have imbalanced class distributions. Other metrics like accuracy, weighted F1, scores for specific classes, confusion matrices and uncertainty intervals provide supporting evidence. This helps to establish an optimal comparison because the performance on smaller classes differs from the majority class. The encoder comparison includes XLM-R \citep{conneau2020xlmr}, fine-tuned LaBSE \citep{feng2022labse}, and multilingual E5 \citep{wang2024multilinguale5}. A separate embedding setting uses frozen LaBSE representations with a linear SVM. The main generative model is Qwen3-8B \citep{yang2025qwen3} with a fixed six-shot prompt and an additive label-bias adjustment tuned on the validation set. Other generative language models, namely Gemma-3-4B-IT \citep{gemmateam2025gemma3}, EuroLLM-9B-Instruct \citep{martins2025eurollm9b}, and Apertus-8B-Instruct \citep{hernandez-cano-etal-2026-apertus}, were evaluated during the experimental phase. Because their experimental configurations were explored after inspecting test results, they remain as exploratory results and are documented in \autoref{app:generative-results}.
+
+
+\section{Encoder and Embedding Systems}
+\label{sec:encoder-embedding-methods}
+
+\subsection{Fine-tuned sequence classifiers}
+\label{subsec:fine-tuned-sequence-classifiers}
+
+\paragraph{XLM-R}
+XLM-R \cite{conneau2020xlmr} is fine-tuned as a three-class sequence classifier on both EduSenti and AlbAna. Separate models are trained for the two datasets. The EduSenti run uses a maximum sequence length of 256 tokens, dynamic padding, a learning rate of \(2\times10^{-5}\), a batch size of 8, weight decay of 0.01, and a maximum of 20 epochs. Evaluation and checkpointing occur after each epoch. The retained checkpoint is the one with the highest validation weighted F1, and early stopping is configured with a patience of five evaluations. The run ends after 13 epochs.
+
+The AlbAna run uses the same maximum sequence length, learning rate, batch size, weight decay, checkpoint criterion, and early-stopping patience. Dynamic padding is applied to a multiple of eight on the GPU. The retained run uses bfloat16 arithmetic and stops after 14 epochs. Its selected checkpoint occurs at step 9,360. A seed of 42 is used for the Python, NumPy, PyTorch, and Transformers random number generators, and additionally for the data loader in the AlbAna run.
+
+\paragraph{Multilingual E5}
+Multilingual E5 was introduced as a text-embedding model \cite{wang2024multilinguale5}. In the retained experiment, however, it is not used as a frozen embedding extractor. The multilingual E5 base checkpoint is instead fine-tuned end to end with a three-class sequence-classification head. Following the input convention adopted in the experiment notebook, the string ``\texttt{query: }'' is prepended to every EduSenti text before tokenization. The resulting inputs are padded or truncated to 256 tokens. Training uses a learning rate of \(1\times10^{-5}\), a batch size of 8, 10 epochs, weight decay of 0.01, a warm-up ratio of 0.1, and a maximum gradient norm of 1.0. The loss is weighted cross-entropy. Balanced class weights are square root smoothed and normalized to have a mean of one, producing retained weights of approximately 0.6420, 1.1346, and 1.2234 for positive, negative, and neutral examples, respectively. Checkpoints are compared by validation weighted F1, with early-stopping patience set to three. The retained run completes all 10 epochs.
+
+\paragraph{Fine-tuned LaBSE}
+LaBSE is also fine-tuned end to end on EduSenti as a three-class sequence classifier. The retained fine-tuned LaBSE experiment uses the same maximum sequence length, learning rate, batch size, maximum epoch count, weight decay, class-weighted loss, and gradient clipping as the multilingual E5 run. The best checkpoint is selected by validation weighted F1 with early-stopping patience three. It is reached at epoch 4, and training stops after epoch 7. This experiment is operationally encoder-based and is distinct from the frozen LaBSE representation used by the shallow classifiers below.
+
+\autoref{tab:encoder-configurations} collects the main configuration choices. These are the values recovered from the notebooks used to produce the retained predictions, rather than values reconstructed from later memory.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.18\textwidth}>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.16\textwidth}@{}}
+    \toprule
+    \textbf{System}
+      & \textbf{Data}
+      & \textbf{Distinguishing training settings}
+      & \textbf{Early-stopping patience} \\
+    \midrule
+    XLM-R
+      & EduSenti and AlbAna
+      & Learning rate \(2\times10^{-5}\); at most 20 epochs
+      & 5 \\
+    \addlinespace
+    Fine-tuned LaBSE
+      & EduSenti
+      & Learning rate \(1\times10^{-5}\); at most 10 epochs; weighted loss
+      & 3 \\
+    \addlinespace
+    multilingual E5
+      & EduSenti
+      & Learning rate \(1\times10^{-5}\); 10 epochs; weighted loss
+      & 3 \\
+    \bottomrule
+  \end{tabularx}
+  \normalsize
+  \caption{Core configurations of the fine-tuned encoder systems. All runs use a maximum sequence length of 256, a batch size of 8, weight decay of 0.01, and checkpoint selection based on the best validation weighted F1.}
+  \label{tab:encoder-configurations}
+\end{table}
+
+The original LaBSE fine-tuning run recorded only aggregate evaluation scores and did not preserve predictions for individual test examples. A second execution was conducted to obtain row-level predictions.  It is treated as secondary audited evidence rather than an exact reproduction of the historical run because it used a different software environment.
+
+
+\subsection{Frozen LaBSE embeddings}
+\label{subsec:frozen-labse-method}
+
+The embedding-based baseline uses LaBSE \cite{feng2022labse} without updating the encoder parameters. Each EduSenti comment is represented by a normalized 768-dimensional sentence embedding from \texttt{sentence-transformers/LaBSE}. Embeddings are computed in batches of 32. A linear support vector machine (SVM) is then fitted to the training embeddings with balanced class weights, a random seed of 42, and a maximum of 10,000 iterations.
+
+Logistic regression was evaluated as an alternative shallow classifier, using balanced class weights, a maximum of 5,000 iterations, and the \texttt{lbfgs} solver. The linear SVM obtained a validation macro-F1 of 0.7730, compared with 0.7354 for logistic regression, and was therefore retained as the LaBSE classifier.
+
+
+\section{Generative Classification}
+\label{sec:generative-methods}
+
+\subsection{Prompting and candidate-label scoring}
+\label{subsec:qwen-scoring}
+
+Qwen3-8B \cite{yang2025qwen3} is used as an instruction-tuned generative classifier without parameter fine-tuning. The \texttt{Qwen/Qwen3-8B} checkpoint is loaded with 4-bit NF4 quantization, double quantization, and automatic device placement. The EduSenti in-domain experiment uses float16 computation. The AlbAna in-domain and EduSenti to AlbAna experiments use bfloat16 computation. The model is placed in evaluation mode, and its chat template is applied with internal thinking disabled.
+
+The prompt specifies three allowed sentiment labels and gives a set of examples in Albanian that are already labeled. Afterwards it asks the model to perform classification. The complete prompt templates with placeholders are provided in \autoref{app:prompt-templates}. The method scores the allowed labels as possible continuations of the prompt instead of producing unrestricted answers. For candidate \(y\), its score is the mean token log-probability
+
+\begin{equation}
+  s_y(x)
+  = \frac{1}{m_y}
+    \sum_{j=1}^{m_y}
+    \log p\!\left(t_{y,j}\mid P(x),t_{y,<j}\right),
+  \label{eq:candidate-score}
+\end{equation}
+
+where \(P(x)\) is the formatted prompt for input \(x\), \(t_{y,j}\) is the \(j\)-th token of the candidate label, and \(m_y\) is the candidate's token count. Taking the average prevents a label from being favored just because its tokenizer representation is shorter. The raw prediction is the label with the largest score \(s_y(x)\).
+
+The fixed prompt contains six EduSenti training examples: two per sentiment class. Candidate examples are restricted to comments containing between 6 and 40 whitespace-separated words, sampled with seed 42, and then shuffled with the same seed. Neither validation nor test examples are used as demonstrations.
+
+
+\subsection{Demonstration selection}
+\label{subsec:example-selection}
+
+To examine the second research question, the fixed balanced prompt is used as the baseline and compared with three similarity-based selections. Two use custom chrF++. The third uses chrF++ top-six retrieval, adapted from \textcite{ginn2024glossing} and implemented using SacreBLEU \texttt{CHRF(word\_order=2)}. Only the retrieval procedure is transferred not the original interlinear-glossing task or findings. \autoref{tab:qwen-example-selection} summarizes the settings.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.28\textwidth}>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Setting}
+      & \textbf{Demonstrations} \\
+    \midrule
+    Fixed balanced
+      & Six fixed training examples, two per class \\
+    \addlinespace
+    Custom chrF++ top six
+      & Six highest-scoring training examples using character order 6, word order 2, and \(\beta=2\) \\
+    \addlinespace
+    Class-balanced chrF++
+      & Two highest-scoring training examples from each class under the same custom score \\
+    \addlinespace
+    chrF++ top six (SacreBLEU)
+      & Six highest-scoring training examples using \texttt{CHRF(word\_order=2)} \\
+    \bottomrule
+  \end{tabularx}
+  \normalsize
+  \caption{Qwen3-8B demonstration selection settings}
+  \label{tab:qwen-example-selection}
+\end{table}
+
+Demonstrations are retrieved from the training partition. Experimental selections and label-bias adjustment constants are chosen using the validation partition. The test partition is used only for final evaluation.
+
+The effect of demonstration selection is evaluated through paired comparisons between each retrieval setting and the fixed balanced setting on the same EduSenti test observations. The comparison before label-bias adjustment isolates the change in demonstrations.
+
+The AlbAna in-domain Qwen3-8B experiment reuses a chrF++ retrieval method to select six examples from the AlbAna training partition. Retrieval is implemented using SacreBLEU \texttt{CHRF(word\_order=2)} \parencite{ginn2024glossing}. The retrieval pool includes only comments containing between 6 and 40 words. Words are counted by splitting each comment at whitespace. Before ranking, the candidates are shuffled deterministically using seed 42. The protocol is fixed before the final test evaluation.
+
+
+\subsection{Label-bias adjustment}
+\label{subsec:label-bias-adjustment}
+
+The candidate scores show systematic preferences for particular label words. An additive label-bias adjustment tuned on the validation set is therefore applied:
+
+\begin{equation}
+  s'_y(x) = s_y(x) + b_y,
+  \label{eq:label-bias-adjustment}
+\end{equation}
+
+where \(b_y\) is a label-specific constant. The positive label is the reference with \(b_{\mathrm{positive}}=0\). The negative and neutral constants are searched in increments of 0.25 on the corresponding validation partition. The pair with the highest validation macro-F1 is selected and fixed before test predictions are generated. Test labels are not used to select the constants. The three EduSenti retrieval settings use the original \([-4,4]\) grid and retain the first optimum in the event of a tie. In the expanded EduSenti to AlbAna search, ties are resolved by choosing the pair with the minimum squared bias magnitude.
+
+In positive, negative, neutral order, the selected constants are \((0,-7.0,-9.25)\) for the fixed EduSenti setting, \((0,6.75,7.5)\) for the AlbAna in-domain setting, and \((0,6.75,7.5)\) for AlbAna to EduSenti. For EduSenti to AlbAna, 26 pairs obtain the highest validation macro-F1 of 0.8096. The minimum squared bias magnitude rule selects \((0,6.0,0.5)\). The complete search ranges, validation scores, and stability checks are reported in \autoref{app:hyperparameters}.
+
+The adjustment affects only the three decision scores. It neither retrains the model nor turns the scores into calibrated probabilities. It is therefore described as label-bias adjustment rather than probability calibration. The raw and adjusted predictions share the same stored candidate scores. Only the additive constants differ. Prior work shows that prompt context, label names, and task-domain text can induce label preferences in few-shot classification \parencite{zhao2021calibrate,fei2023labelbias}. The method used here is nevertheless distinct from both contextual calibration and domain-context calibration. It is the validation-selected additive procedure defined above.
+
+The adjusted comparison evaluates the complete prediction settings because both the demonstrations and the validation-selected constants may differ.
+
+
+\section{Cross-Domain and Agreement Evaluation}
+\label{sec:cross-domain-agreement-methods}
+
+Cross-domain evaluation tests whether patterns learned or demonstrated in one source transfer to the other dataset without target-domain adaptation. Both directions are evaluated: EduSenti to AlbAna and AlbAna to EduSenti. The target test labels are used only for final scoring.
+
+For XLM-R, a fresh \texttt{xlm-roberta-base} classifier is trained in each direction. The source training partition is used for optimisation, and the source validation partition is used for checkpoint selection and early stopping. The configuration matches the in-domain XLM-R setup: maximum length 256, learning rate \(2\times10^{-5}\), batch size 8, at most 20 epochs, weight decay 0.01, and early-stopping patience 5. The checkpoint selected on the source dataset is then evaluated on the other dataset's test partition.
+
+For Qwen3-8B, each target query retrieves the six most similar examples from the source training partition using the chrF++ top six (SacreBLEU) setting listed in \autoref{tab:qwen-example-selection}, adapted from \textcite{ginn2024glossing}. The constants are selected separately for each source-domain configuration because the prompt and retrieved demonstrations affect the candidate-label scores. Selection is performed only on the source validation partition. The resulting constants are then fixed before evaluation on the target test partition. \autoref{tab:cross-domain-design} makes the data roles explicit.
+
+\begin{table}[!htb]
+  \centering
+  \footnotesize
+  \renewcommand{\arraystretch}{0.95}
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{1.65cm}>{\raggedright\arraybackslash}p{1.65cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.0cm}@{}}
+    \toprule
+    \textbf{System}
+      & \textbf{Source dataset}
+      & \textbf{Source data use}
+      & \mbox{\textbf{Evaluation dataset}} \\
+    \midrule
+    XLM-R
+      & EduSenti
+      & Training / checkpoint selection
+      & AlbAna \\
+    XLM-R
+      & AlbAna
+      & Training / checkpoint selection
+      & EduSenti \\
+    Qwen3-8B
+      & EduSenti
+      & Demonstration retrieval / label-bias selection
+      & AlbAna \\
+    Qwen3-8B
+      & AlbAna
+      & Demonstration retrieval / label-bias selection
+      & EduSenti \\
+    \bottomrule
+  \end{tabularx}
+  \normalsize
+  \caption{Data roles in the cross-domain experiments}
+  \label{tab:cross-domain-design}
+\end{table}
+
+\FloatBarrier
+
+The AlbAna test set additionally supports the annotation-agreement analysis. Its 1,040 examples comprise 695 unanimous annotations and 345 majority-vote annotations. For each of the four AlbAna-target prediction sets---in-domain and cross-domain XLM-R, and in-domain and cross-domain Qwen3-8B---the same predictions are separated by this recorded agreement field and evaluated within each group. Agreement is not provided to the models and does not affect training, prompting, or prediction. The analysis therefore compares model performance between the two annotation agreement groups. It does not establish that disagreement causes errors.
+
+The AlbAna in-domain Qwen3-8B run provides the fourth comparison between in-domain and cross-domain performance for the same model. Relative to the EduSenti to AlbAna transfer pipeline, however, both the demonstration source and the validation data used for bias selection change. The paired difference therefore measures the effect of the complete domain-matched prediction setting. It cannot isolate retrieval source from bias selection.
+
+
+\section{Evaluation and Statistical Analysis}
+\label{sec:evaluation-statistical-analysis}
+
+All prediction files use the canonical labels positive, negative, and neutral. For class \(c\), \(TP_c\), \(FP_c\), and \(FN_c\) denote the numbers of true positives, false positives, and false negatives, respectively. Precision, recall, and F1 are calculated as
+
+\begin{equation}
+  \mathrm{Precision}_c = \frac{TP_c}{TP_c+FP_c},
+  \qquad
+  \mathrm{Recall}_c = \frac{TP_c}{TP_c+FN_c},
+\end{equation}
+\begin{equation}
+  F1_c = \frac{2TP_c}{2TP_c+FP_c+FN_c}.
+\end{equation}
+
+Macro-F1 is the unweighted mean over the three classes,
+
+\begin{equation}
+  \mathrm{MacroF1} = \frac{1}{3}\sum_{c=1}^{3} F1_c.
+\end{equation}
+
+This helps the study by making each sentiment class equally important and not regarding them by their size. Accuracy and weighted F1 summarize overall performance. Other metrics like class-wise F1, together with confusion matrices indicate which labels contribute to the overall score. When it comes to uncertainty around Macro-F1, 10,000 bootstrap resamples stratified by the gold labels are introduced. Inside each gold-label group, observations are sampled with replacement for each test set. Every resample therefore retains the observed number of examples for each class. Macro-F1 is calculated for every resample and the 2.5th and 97.5th percentiles of the results form the 95\% interval. The procedure is reproducible by a fixed base seed of 20260927, together with deterministic seeds specific for each experiment. At the end, model comparisons use a paired version of the same analysis where both models are evaluated using the same resampled observation indices. Their macro-F1 difference is then calculated. This preserves the alignment between predictions and prevents separate bootstrap samples from introducing additional variation.
+
+On the other hand, the unanimous and majority-vote subsets of AlbAna are disjoint. Each of them is resampled separately within the positive, negative, and neutral classes. In every iteration, the analysis calculates the difference between the score of the two groups. These intervals capture the uncertainty from the test observations and do not account for other variations that can be introduced from retraining models with different random seeds. The official EduSenti splits have two text overlaps. There is one between training and validation, and the other between training and test. The official EduSenti partitions are retained in this study, and the results are reported on the original test partition. For the overlap between training and test sets, a sensitivity analysis is performed. It removes the overlapping test observation and recalculates every affected metric. Afterwards another check is performed to see if the similarity-based retrieval returned the overlapping training example for the relevant test query. The original and sensitivity results are both reported in order to make the small overlap clear.
+
+
+\section{Reproducibility and Design Limitations}
+\label{sec:method-reproducibility-limitations}
+
+Evaluation starts with aligning every prediction file with its corresponding test partition using row identifiers. The verification process searched if any identifier is missing or repeated. Then it verified that the text and gold labels for each row matched the corresponding entry in the fixed test partition. Lastly, it checked that every predicted label was either positive, negative or neutral. Every preserved file passed the check, then the metrics were recalculated from the aligned gold and predicted labels.
+
+Appendix A summarizes the experimental configurations documented in the notebooks. It also records the remaining reproduction gaps. The retained prediction files are sufficient to regenerate the reported evaluation metrics. The missing model revisions and software environments prevent exact repetition of the original training process.
+
+\enlargethispage{4\baselineskip}
+\looseness=-1
+The paired analyses use one retained prediction-level run for each fine-tuned setting. The bootstrap intervals capture variation across test observations, not variation from retraining with different random seeds.

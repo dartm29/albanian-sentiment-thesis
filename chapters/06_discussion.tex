@@ -1,0 +1,50 @@
+% !TeX root = ../main.tex
+
+\chapter{Discussion}
+\label{ch:discussion}
+
+This chapter discusses the results against the three research questions and the boundaries confirmed in \autoref{ch:methodology}. The main objective is to identify which conclusion stays consistent after prediction alignment, paired resampling, and an examination of the experiment history.
+
+\section{RQ1: What the Model-Family Comparison Supports}
+
+All five experiments conducted on EduSenti produced macro-F1 values within a tight range, from 0.6115 to 0.6741. Qwen3-8B with fixed demonstrations has the highest observed value after applying the adjustment selected on the validation set. The frozen and fine-tuned LaBSE settings follow closely. These values show that all three evaluated approaches can be competitive in this setting. They do not prove that one model family is superior. The paired intervals are relevant for that interpretation. All ten paired intervals for the Macro-F1 differences include zero. Small changes in predictions can significantly change macro-F1 because there are only 118 EduSenti test examples. The neutral and negative classes are represented by 21 and 24 examples. Therefore the answer to RQ1 is limited to the settings examined in this study. The observed macro-F1 scores for the three model families are within the same tight range and the available data does not support a reliable ranking.
+
+All five settings perform best on the majority positive class meanwhile the neutral-F1 is relatively small for XLM-R and Qwen3-8B with the fixed prompt. The class-wise results introduce information that the overall results hide. They show error patterns in every model but do not present a single model as the best overall.
+
+On the larger AlbAna corpus, the in-domain XLM-R achieved a 0.7296 macro-F1 while the Qwen3-8B result was 0.6985. Their paired Qwen3-8B minus XLM-R difference is \(-0.0312\) \([-0.0667, 0.0040]\). At the end these two systems are used as supporting evidence. The RQ1 comparison of the three model families is based on EduSenti.
+
+\section{RQ2: Demonstration Choice and Score Adjustment}
+
+The Qwen3-8B experiments conducted for RQ2 show that the three retrieval variants before adjustment outperform the fixed balanced prompt by more than 0.10 macro-F1. All paired intervals are above zero. The highest macro-F1 of 0.7417 before adjustment and 0.7513 after adjustment was achieved by the system with chrF++ top-six retrieval implemented with SacreBLEU. These paired macro-F1 point differences are larger than the observed values for the additive label-bias adjustment tuned on the validation set. One explanation can be that demonstrations selected based on its similarity to the input may contain words and patterns that have a strong signal. To the query, these signals are more relevant than the ones from a single fixed set. \textcite{liu2022incontext} also discusses the choice of demonstrations as part of the few-shot method and show that examples which are semantically similar can improve performance. Their method uses embedding similarity, whereas the method here uses chrF++.
+
+The raw comparisons focus on demonstration selection, as only the demonstrations retrieved from the training partition differ. All paired intervals are above zero on the fixed EduSenti test partition. The adjusted comparisons evaluate the complete experimental setting, where both the demonstrations and the constants selected on validation data may change. None of the three intervals comparing adjusted retrieval with the fixed setting is entirely above zero. These results show that demonstration selection affects performance in the evaluated Qwen3-8B settings. At the end they do not establish that any retrieval method is generally better outside EduSenti.
+
+The additive adjustment has different effects over the evaluated settings regarding the five in-domain comparisons reported for RQ2. It raises four of the observed macro-F1 scores, including the AlbAna experiment, but it lowers the class-balanced chrF++ result. The intervals for the fixed EduSenti and AlbAna settings are above zero. The other three intervals include zero. The adjustment should be seen as a score adjustment tuned on the validation set, where its effect depends on the prompt and score distribution.
+
+The procedure used in here is different from contextual calibration \parencite{zhao2021calibrate}. It uses labelled validation data to select label-specific additive constants that maximize macro-F1. \citeauthor{zhao2021calibrate} estimate label bias from content-free inputs and select a transformation that produces uniform scores. Both procedures have the same motivation, to reduce systematic preferences for specific answers. The main differences are in the data used for estimation and in the transformation applied.
+
+\section{RQ3: Domain Shift and Annotation Agreement}
+
+The cross-domain experiments show lower performance than the corresponding in-domain evaluations. Macro-F1 is between 0.1743 and 0.4003 lower than in-domain macro-F1. All paired intervals are above zero. The performance for each sentiment class also depends on the direction of the transfer. The F1 of the negative class is under 0.16 in both evaluations from AlbAna to EduSenti. For the evaluations from EduSenti to AlbAna, the neutral-class F1 is 0.6107 for XLM-R and 0.4741 for Qwen3-8B.
+
+Qwen3-8B displays the smaller loss of 0.1743 with AlbAna as the target. This result is consistent with the importance of domain match in the full evaluated pipeline. The in-domain experiment changes the demonstration source and the validation partition used to select the additive bias values. As both of them change, their individual contributions cannot be determined.
+
+Qwen3-8B achieves a higher observed cross-domain macro-F1 score than XLM-R in both transfer directions. The paired interval is above zero for the EduSenti to AlbAna transfer. For the other transfer direction the interval includes zero. Therefore it would be too strong to claim that prompting is generally more robust to domain shift than fine-tuning.
+
+The agreement analysis shows an interesting pattern. In all experiments with AlbAna as target, unanimous examples have a higher macro-F1 than majority-vote examples. Every interval for the difference is above zero. This result appears in both in-domain and transferred evaluations of both encoder and generative models on the fixed AlbAna test partition.
+
+Majority-vote examples may contain more mixed sentiment with sarcasm or context dependence. These properties can affect both annotators and models. As a group, the examples on which annotators disagreed were also harder for the models to classify. To make this claim causal would require a separate linguistic annotation or a controlled analysis of these features. The evidence shows that annotation agreement is a useful way to divide the evaluation examples. It reveals a large performance difference which is not visible in the overall score.
+
+\section{Relation to Earlier Albanian Work}
+
+Earlier work on Albanian sentiment analysis has provided resources and baselines in movie reviews, Twitter, Facebook, and educational feedback \parencite{cano2023albmore,vasili2021albanian,kastrati2021albana,nuci2024edusenti}. \autoref{ch:conclusion} uses the published EduSenti XLM-R result as a reference for the baseline evaluated in this thesis. The other studies use different datasets, label sets, partitions, preprocessing procedures, or metrics. This thesis evaluates systems from different model families using the same audit process and aligned comparisons. The analysis also includes demonstration selection and label-bias adjustment, domain transfer, and annotation agreement.
+
+The results are coherent with a general finding in low-resource NLP. Multilingual pretraining and large instruction-tuned models expand the available methods, but performance depends on suitable data and appropriate evaluation design \parencite{hedderich2021lowresource,yusuf2024lowresourcesentiment}. For the two Albanian corpora used in here, the cross-domain losses show that performance remains sensitive to domain match.
+
+\section{Limitations}
+
+When it comes to the conclusion, there are several limitations that affect how the results should be interpreted. The paired analyses use one retained prediction-level run for each fine-tuned setting. The bootstrap intervals measure uncertainty across test observations and do not capture variation from retraining with different random seeds. Another consideration is that EduSenti has a small test set with one exact text overlap with the training partition. The sensitivity analysis shows that this overlap does not explain the overall results. At the end its presence is a limitation inherited from the original EduSenti.
+
+The exact checkpoint revision and software environment for every historical run was not preserved. Although the evaluation from the saved predictions can be reproduced, the exact training process cannot always be recreated.
+
+EduSenti and AlbAna are two specific domain datasets. They should not be treated as Albanian language in general or as representatives of Albanian speakers. They have different domains, class distribution and collection period. Their dialectal features or annotation process together with their differences limit how far the results can be generalized.
